@@ -18,11 +18,12 @@ export function upgrade({renderer, scene, camera, M, office}) {
     m.map = T(name, 'c', true); m.normalMap = T(name, 'n'); m.roughnessMap = T(name, 'r');
     m.normalScale = new THREE.Vector2(.8, .8); m.roughness = rough ?? 1; m.metalness = 0; m.color.set(tint || '#ffffff'); m.needsUpdate = true; tileOf.set(m, tile);
   }
-  pbr(M.floor, 'Concrete034', 2.6, '#e4e1db', .55); M.floor.normalScale.set(.12,.12);
+  pbr(M.floor, 'Concrete034', 2.6, '#cfd2d6', .6); M.floor.normalScale.set(.12,.12);
   pbr(M.wood, 'WoodFloor040', 1.3, '#f0e2cf', .9);
   pbr(M.wall, 'PaintedPlaster017', 2.4, '#f2eee8', .95);
   pbr(M.white, 'PaintedPlaster017', 1.6, '#f6f4f0', .8);
-  pbr(M.rug, 'Carpet016', 1.2, '#aeb9c2', 1);
+  pbr(M.tile, 'Tiles141', 1.4, '#f4f4f1', .35);
+  pbr(M.rug, 'Carpet016', 1.2, '#7d8fa3', 1);
   M.glass.metalness = 0; M.glass.roughness = .02; M.glass.opacity = .14; M.glass.envMapIntensity = 2.5;
   function fixUV(mesh) {
     const g = mesh.geometry; if (g.type !== 'BoxGeometry' || g.userData.uv) return; const ts = tileOf.get(mesh.material); if (!ts) return;
@@ -35,11 +36,11 @@ export function upgrade({renderer, scene, camera, M, office}) {
   /* HDRI */
   new RGBELoader().load('assets/photo_studio_loft_hall_1k.hdr', tex => {
     tex.mapping = THREE.EquirectangularReflectionMapping;
-    const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromEquirectangular(tex).texture; tex.dispose(); pm.dispose(); scene.environmentIntensity = .8;
+    const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromEquirectangular(tex).texture; tex.dispose(); pm.dispose(); scene.environmentIntensity = scene.userData.envI || .8;
   });
 
   /* models */
-  const gl = new GLTFLoader(); const names = ['sofa_02', 'modern_arm_chair_01', 'mid_century_lounge_chair', 'modern_coffee_table_01', 'potted_plant_02', 'potted_plant_04'];
+  const gl = new GLTFLoader(); const names = ['modern_arm_chair_01', 'mid_century_lounge_chair', 'modern_coffee_table_01', 'potted_plant_02', 'potted_plant_04'];
   const models = {};
   Promise.all(names.map(n => new Promise(res => gl.load(`assets/models/${n}.gltf`, g => {
     g.scene.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; [].concat(o.material).forEach(m => { if (m.alphaMap || (m.map && m.transparent)) { m.alphaTest = .45; m.transparent = false; m.depthWrite = true; m.side = THREE.DoubleSide; } }); } });
@@ -48,8 +49,7 @@ export function upgrade({renderer, scene, camera, M, office}) {
     const place = (n, x, z, ry, o) => { const src = models[n]; if (!src) return null; const m = src.clone(true); const b = new THREE.Box3().setFromObject(m), sz = b.getSize(new THREE.Vector3()), c = b.getCenter(new THREE.Vector3());
       const s = o.w ? o.w / sz.x : o.h / sz.y; const w = new THREE.Group(); m.position.set(-c.x, -b.min.y, -c.z); w.add(m); w.scale.setScalar(s); w.position.set(x, 0, z); w.rotation.y = ry; office.add(w); return w; };
     // hide box sofas
-    office.traverse(o => { if (o.isMesh && o.material === M.sofa) o.visible = false; });
-    place('sofa_02', -12.25, 4.6, Math.PI / 2, {w: 2.2});
+    M.sofa.color.set('#56677a'); M.sofa.roughness = 1;
     place('mid_century_lounge_chair', -8.95, 3.7, -Math.PI / 2, {w: .9}); place('modern_arm_chair_01', -8.95, 5.5, -Math.PI / 2, {w: .9});
     place('modern_coffee_table_01', -10.4, 4.6, Math.PI / 2, {w: 0.95});
     // plants: hide procedural, drop models

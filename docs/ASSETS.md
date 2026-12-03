@@ -85,3 +85,14 @@ Environment lighting uses three.js `RoomEnvironment` (procedural, no file).
 |---|---|---|---|
 | `v1-svg/` | 2D floor-plan simulation, all SVG drawn in code | none | written for this project |
 | `v2-sprites/` | Isometric render with sprite characters | `assets/office.webp` (2000×1116) and 15 sprites `{mint,navy,terra,mustard,plum}-{sit,walk,wave}.webp` | Cut and recoloured from two images the owner generated with Google Gemini and uploaded (`Gemini_Generated_Image_*.jpeg`). Subject to the owner's Google Gemini terms. |
+
+## Graphics upgrade (gfx.js)
+- three.js r170 (MIT), vendored in vendor/three.
+- HDRI photo_studio_loft_hall_1k: Poly Haven, CC0 (polyhaven.com/license).
+- Models in assets/models (mid_century_lounge_chair, modern_arm_chair_01, modern_coffee_table_01, potted_plant_02, potted_plant_04): Poly Haven, CC0. sofa_02/sofa_03 are unused leftovers.
+- Textures in assets/tex (Concrete034, WoodFloor040, PaintedPlaster017, Carpet016, Tiles141, Wood049): ambientCG, CC0 (ambientcg.com/license).
+- Characters and animations: Mixamo (Adobe). Per Adobe's FAQ they may be used in an app or project, not redistributed as standalone models.
+- Post-processing: GTAO, bloom, 4x MSAA (three.js addons). Quality toggle button in the toolbar.
+
+## Navigation added
+Click floor to walk, room buttons (walk mode), touch joystick, drag to look. Company selector: GROUPS array in office.js.
