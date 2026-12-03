@@ -99,14 +99,42 @@ GROUPS.forEach(g=>g.depts.forEach(d=>d.emps.forEach(id=>{const e=byId(id);if(e){
 const SEL={g:'bd',d:null};
 let world=null,LAY=null,NAV=null,curG=null;
 const AE=()=>E.filter(e=>e.g===curG);
-const vis=e=>e.g===curG&&(!SEL.d||e.d===SEL.d);
+const vis=e=>e.g===curG;
+const roomDept=d=>{const r=(LAY&&LAY.rooms||[]).find(x=>x.hub===d.hub);return r?r.dept:null};
 function applyOrg(){
- for(const e of E){const v=vis(e);if(e.root)e.root.visible=v;if(e.tagEl)e.tagEl.style.display=v?'':'none';if(e.hit)e.hit.userData.off=!v}}
+ for(const e of E){const v=vis(e);if(e.root)e.root.visible=v;if(e.label)e.label.visible=v;if(e.tagEl)e.tagEl.style.display=v?'':'none';if(e.hit)e.hit.userData.off=!v}}
 function drawOrg(){
  const g=GROUPS.find(x=>x.id===SEL.g);
  $('orgG').innerHTML=''+GROUPS.map(x=>`<button data-g="${x.id}" class="${SEL.g===x.id?'on':''}">${esc(x.name)}</button>`).join('');
- $('orgD').hidden=!g||g.depts.length<2;$('orgD').innerHTML=g?`<button data-d="" class="${SEL.d?'':'on'}">كل ${esc(g.name)}</button>`+g.depts.map(d=>`<button data-d="${d.id}" class="${SEL.d===d.id?'on':''}">${esc(d.name)}<small>${n(d.emps.length)}</small></button>`).join(''):''}
-function setOrg(g,d){if(meeting)return;g=g||SEL.g;const changed=g!==SEL.g;SEL.g=g;SEL.d=d||null;drawOrg();if(changed){chatE=null;showView('vTeam');loadOffice(g)}else{applyOrg();if(chatE&&!vis(chatE)){chatE=null;showView('vTeam');goHome()}render()}}
+ $('orgD').hidden=!g||g.depts.length<2;if($('dTog'))$('dTog').hidden=!g||g.depts.length<2;$('orgD').innerHTML=g?`<button data-d="" class="${SEL.d?'':'on'}">كل ${esc(g.name)}</button>`+g.depts.map(d=>`<button data-d="${d.id}" class="${SEL.d===d.id?'on':''}">${esc(d.name)}<small>${n(d.emps.length)}</small></button>`).join(''):''}
+function setOrg(g,d){if(meeting)return;g=g||SEL.g;const changed=g!==SEL.g;SEL.g=g;SEL.d=d||null;
+ const od=$('orgD');if(od)od.classList.remove('open');if($('dTog'))$('dTog').setAttribute('aria-expanded','false');
+ drawOrg();
+ if(changed){chatE=null;showView('vTeam');loadOffice(g);return}
+ applyOrg();focusRoom(SEL.d);if(chatE&&!vis(chatE)){chatE=null;showView('vTeam')}render()}
+/* a department is a place: fly to that room and light it, never hide anybody */
+let HLm=null;
+function ensureHL(){if(HLm)return HLm;
+ const g=new THREE.PlaneGeometry(1,1);g.rotateX(-Math.PI/2);
+ HLm=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:0xffd489,transparent:true,opacity:.16,blending:THREE.AdditiveBlending,depthWrite:false}));
+ HLm.visible=false;HLm.renderOrder=2;scene.add(HLm);return HLm}
+function safeCam(p){const m=.5;const r=(LAY&&LAY.rooms||[]).find(x=>p.x>x.rect[0]-.6&&p.x<x.rect[2]+.6&&p.z>x.rect[1]-.6&&p.z<x.rect[3]+.6);
+ if(r){p.x=Math.min(Math.max(p.x,r.rect[0]+m),r.rect[2]-m);p.z=Math.min(Math.max(p.z,r.rect[1]+m),r.rect[3]-m)}
+ p.y=Math.min(Math.max(p.y,1.3),2.9);return p}
+let prevCam=null;
+function saveCam(){if(!prevCam)prevCam={p:camera.position.clone(),t:controls.target.clone()}}
+function backToPrev(){if(prevCam){fly(prevCam.p,prevCam.t,1100);prevCam=null}else goHome()}
+function focusEmp(e){if(!e||!e.desk||!e.root)return;saveCam();
+ const r=(LAY&&LAY.rooms||[]).find(x=>x.hub===e.desk.hub);const zN=r?r.rect[1]:e.desk.z-2.6;
+ const ex=e.root.position.x, cz=(e.chair&&e.chair.z)||e.desk.z+.72;
+ const pos=safeCam(new THREE.Vector3(ex+1.35,1.58,zN+.55));
+ fly(pos,new THREE.Vector3(ex,1.12,cz-.1),1200)}
+function focusRoom(dept){
+ const r=(LAY&&LAY.rooms||[]).find(x=>x.dept===dept);
+ if(!r){if(HLm)HLm.visible=false;goHome();return}
+ const h=ensureHL();const[x0,z0,x1,z1]=r.rect;
+ h.position.set((x0+x1)/2,.03,(z0+z1)/2);h.scale.set(x1-x0-.3,z1-z0-.3,1);h.visible=true;
+ saveCam();fly(safeCam(new THREE.Vector3(...r.cam.pos)),new THREE.Vector3(...r.cam.tgt),1500)}
 function karmaList(){return GROUPS.map(g=>`<div class="kg">${esc(g.name)}</div>`+g.depts.map(d=>d.emps.map(id=>byId(id)).filter(Boolean).map(e=>`<button class="card" data-k="${e.id}"><div class="row"><span class="av" style="background:${e.hex}">${esc(e.name[0])}</span><div><div class="nm">${esc(e.name)}</div><div class="rl">${esc(d.name)} · ${esc(e.role)}</div></div></div></button>`).join('')).join('')).join('')}
 
 /* routes: every seat in the layout carries its hub and the points from that hub to the seat */
@@ -147,28 +175,26 @@ function pbr(model){model.traverse(o=>{if(!o.isMesh)return;o.castShadow=true;o.r
   if(s.map)s.map.colorSpace=THREE.SRGBColorSpace;if(/lash|brow|hair/i.test(m.name)&&s.map){s.alphaTest=.45;s.transparent=false}return s};
  o.material=Array.isArray(o.material)?o.material.map(conv):conv(o.material)})}
 
-function mannequin(e){const g=new THREE.Group();const mat=new THREE.MeshStandardMaterial({color:e.hex,roughness:.6});
- const b=new THREE.Mesh(new THREE.CapsuleGeometry(.2,.75,6,12),mat);b.position.y=.95;b.castShadow=true;g.add(b);
- const h=new THREE.Mesh(new THREE.SphereGeometry(.14,20,14),new THREE.MeshStandardMaterial({color:0xe2bf9f,roughness:.6}));h.position.y=1.62;h.castShadow=true;g.add(h);return g}
+/* no stand-in bodies: a seat stays empty with its name tag until the real character is ready */
 
 
 /* an employee exists at once as a stand-in figure; the real rigged character streams in and replaces it */
 function initEmployee(e){
- e.root=new THREE.Group();scene.add(e.root);e.model=mannequin(e);e.root.add(e.model);e.actions=null;e.sitHip=.95;
+ e.root=new THREE.Group();scene.add(e.root);e.model=null;e.actions=null;e.sitHip=.95;
  const hit=new THREE.Mesh(new THREE.CylinderGeometry(.42,.42,1.8,10),new THREE.MeshBasicMaterial({visible:false}));hit.position.y=.9;hit.userData.e=e;e.root.add(hit);e.hit=hit;
  const d=document.createElement('div');d.className='tag';d.innerHTML='<i></i><b></b><span></span>';d.addEventListener('click',()=>openChat(e));e.tagEl=d;
- e.label=new CSS2DObject(d);e.label.position.set(0,1.5,0);e.root.add(e.label);e.real=false;e.loading=false}
+ e.label=new CSS2DObject(d);e.label.position.set(0,0,0);e.tagAnchor=new THREE.Object3D();e.tagAnchor.add(e.label);scene.add(e.tagAnchor);e.real=false;e.loading=false}
 async function upgradeEmployee(e){
  if(e.real||e.loading)return;e.loading=true;
  try{const [clips,m]=await Promise.all([loadAnims(),loadG(`assets/chars/${LOW()?'lo/':''}${e.id}.glb`)]);
-  m.scale.setScalar(.01);pbr(m);e.root.remove(e.model);e.model=m;e.root.add(m);e.mixer=new THREE.AnimationMixer(m);e.actions={};
+  m.scale.setScalar(.01);pbr(m);if(e.model){e.root.remove(e.model)}e.model=m;e.root.add(m);e.mixer=new THREE.AnimationMixer(m);e.actions={};
   for(const [k,file] of Object.entries(ANIM))e.actions[k]=e.mixer.clipAction(retarget(m,clips[file]));
   e.mixer.addEventListener('finished',ev=>{if(ev.action===e.cur&&e.onDone){const f=e.onDone;e.onDone=null;f()}});
   /* measure sitting hip height so every seat lines up */
   e.actions.sit.play();e.mixer.update(0);m.updateMatrixWorld(true);let hip=null;m.traverse(o=>{if(o.isBone&&/Hips$/.test(o.name)&&!hip)hip=o});
   const v=new THREE.Vector3();hip.getWorldPosition(v);e.sitHip=v.y;e.actions.sit.stop();e.real=true;
   const k=e.pose==='up'||e.pose==='down'?(e.seated?'sit':'idle'):(e.pose||'type');e.cur=null;act(e,k);if(k==='type'||k==='sit')e.mixer.update(Math.random()*3);
- }catch(err){console.warn('character load failed, keeping stand-in',e.id,err)}
+ }catch(err){console.warn('character load failed, seat stays empty',e.id,err)}
  e.loading=false}
 
 /* animation + motion primitives */
@@ -263,7 +289,7 @@ function openChat(e){if(meeting){return}if(matchMedia('(max-width:820px)').match
  focusOn(e);render();setTimeout(()=>$('cIn').focus(),300)}
 function renderAlert(){const e=chatE;const a=e&&A.find(x=>x.e===e.id);$('cAlert').innerHTML=a?`<div class="alert"><p>${esc(e.name)} محتاج موافقتك على: <b>${esc(a.t)}</b></p><div class="row"><button class="pri" data-ok="${a.id}">موافقة</button><button data-no="${a.id}">رفض</button></div></div>`:''}
 function renderMsgs(){const e=chatE;$('msgs').innerHTML=(e.chat.length?'':`<div class="msg sys">إنت قاعد مع ${esc(e.name)} دلوقتي. اسأله عن شغله أو اديله مهمة.</div>`)+e.chat.map(m=>`<div class="msg ${m.role==='user'?'me':'it'}">${esc(m.content)}</div>`).join('');const s=$('msgs').parentElement;s.scrollTop=s.scrollHeight}
-$('back').addEventListener('click',()=>{chatE=null;showView('vTeam');goHome();render()});
+$('back').addEventListener('click',()=>{chatE=null;showView('vTeam');backToPrev();render()});
 $('chips').addEventListener('click',ev=>{const b=ev.target.closest('button');if(b){$('cIn').value=b.textContent;$('cForm').requestSubmit()}});
 function teamBrief(){return AE().map(x=>`${x.name} (${x.role}): ${LBL[x.st]||''}${x.task?'، شغال على "'+x.task.t+'" '+Math.round(x.p)+'%':''}، خلص ${x.done} مهمة`).join('\n')}
 function persona(e){return `إنت "${e.name}"، موظف ذكاء اصطناعي في المكتب الافتراضي بتاع أحمد نايل (مدير مالي ورئيس حسابات لمجموعة شركات في مصر والإمارات). دورك: ${e.role}.
@@ -318,8 +344,12 @@ $('mEnd').addEventListener('click',endMeeting);
 let flyT=null;
 function fly(pos,tgt,ms=1400){flyT={p0:camera.position.clone(),t0:controls.target.clone(),p1:pos.clone(),t1:tgt.clone(),s:performance.now(),ms};controls.autoRotate=false}
 function goHome(){fly(HOME.pos,HOME.tgt,1600)}
-function focusOn(e){const p=e.root.position,a=e.root.rotation.y;const f=new THREE.Vector3(Math.sin(a),0,Math.cos(a)),r=new THREE.Vector3(Math.cos(a),0,-Math.sin(a));
- const tgt=p.clone().add(new THREE.Vector3(0,1.05,0));const pos=tgt.clone().addScaledVector(f,2.3).addScaledVector(r,1.7).add(new THREE.Vector3(0,1.25,0));fly(pos,tgt,1500)}
+function focusOn(e){if(!e||!e.root)return;saveCam();
+ const p=e.root.position.clone(),a=e.root.rotation.y;
+ const f=new THREE.Vector3(Math.sin(a),0,Math.cos(a)),r=new THREE.Vector3(Math.cos(a),0,-Math.sin(a));
+ const tgt=p.clone().add(new THREE.Vector3(0,1.15,0));
+ const pos=tgt.clone().addScaledVector(f,2.35).addScaledVector(r,.6);pos.y=2.5;
+ safeCam(pos);fly(pos,tgt,1200)}
 let mode='view';const keys={};let yaw=Math.PI,pitch=0,walkTo=null;const joyV={x:0,y:0};
 function setMode(m){mode=m;['bView','bWalk','bMeet'].forEach(id=>$(id).classList.toggle('on',(m==='view'&&id==='bView')||(m==='walk'&&id==='bWalk')||(m==='meet'&&id==='bMeet')));
  controls.enabled=m!=='walk';$('walkhelp').hidden=m!=='walk';$('rooms').hidden=m!=='walk';$('joy').hidden=!(m==='walk'&&matchMedia('(pointer:coarse)').matches);walkTo=null;if(m==='walk'){flyT=null;const ws=LAY.walkStart||[1,6.5,Math.PI];camera.position.set(ws[0],1.65,ws[1]);yaw=ws[2];pitch=-.05}}
@@ -368,9 +398,10 @@ function frame(){requestAnimationFrame(frame);fpsProbe();{const tt=performance.n
    else{e.root.position.addScaledVector(tmp.normalize(),step);e.yaw=Math.atan2(tmp.x,tmp.z)}}
   e.root.rotation.y=angLerp(e.root.rotation.y,e.yaw??e.root.rotation.y,Math.min(1,dt*7));
   const ty=(e.seated&&e.pose!=='up')?seatY(e):0;e.root.position.y+=(ty-e.root.position.y)*Math.min(1,dt*5);
-  if(!e.actions){e.model.position.y=(e.seated?-.42:0)}
-  e.label.position.y+=(((e.seated&&e.pose!=='up')?1.5:2.0)-e.label.position.y)*Math.min(1,dt*4);
+  if(!e.actions&&e.model){e.model.position.y=(e.seated?-.42:0)}
+  if(e.label){const walking=!!(e.path&&e.path.length);e.label.visible=(e.g===curG)&&!walking&&chatE!==e}
   e.mixer&&e.mixer.update(dt)}
+ if(world&&world.desks)for(const d of world.desks){if(d.tag){const t=d.tag;t.visible=Math.hypot(t.position.x-camera.position.x,t.position.z-camera.position.z)<15}}
  if(flyT){const k=Math.min(1,(performance.now()-flyT.s)/flyT.ms),s=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;camera.position.lerpVectors(flyT.p0,flyT.p1,s);controls.target.lerpVectors(flyT.t0,flyT.t1,s);if(k>=1)flyT=null}
  if(mode==='walk'){const f=new THREE.Vector3(Math.sin(yaw),0,Math.cos(yaw)),r=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw));const v=new THREE.Vector3();
   if(keys.w||keys.arrowup)v.add(f);if(keys.s||keys.arrowdown)v.sub(f);if(keys.a||keys.arrowleft)v.add(r);if(keys.d||keys.arrowright)v.sub(r);
@@ -383,8 +414,10 @@ function frame(){requestAnimationFrame(frame);fpsProbe();{const tt=performance.n
 
 
 
+$('back').addEventListener('click',()=>backToPrev());
 $('orgG').addEventListener('click',ev=>{const b=ev.target.closest('button');if(b)setOrg(b.dataset.g,'')});
 $('orgD').addEventListener('click',ev=>{const b=ev.target.closest('button');if(b)setOrg(SEL.g,b.dataset.d)});
+$('dTog').addEventListener('click',()=>{const d=$('orgD'),o=d.classList.toggle('open');$('dTog').setAttribute('aria-expanded',String(o))});
 $('karma').addEventListener('click',()=>{const p=$('kPop');p.hidden=!p.hidden;p.innerHTML=`<div class="kh"><b>${SECRETARY.name}</b> ${SECRETARY.role}<p>شايفة كل الموظفين في كل الشركات. دوس على أي موظف وهتفتحله محادثة.</p></div>`+karmaList()});
 $('kPop').addEventListener('click',ev=>{const b=ev.target.closest('[data-k]');if(b){$('kPop').hidden=true;openChat(byId(b.dataset.k))}});
 drawOrg();
@@ -401,20 +434,26 @@ function setPanel(open,persist=true){appEl.classList.toggle('pc',!open);$('pTog'
 $('pTog').addEventListener('click',()=>setPanel(appEl.classList.contains('pc')));
 $('scrim').addEventListener('click',()=>setPanel(false));
 addEventListener('keydown',ev=>{if(ev.key==='Escape'&&matchMedia('(max-width:820px)').matches)setPanel(false)});
-window.__vo={THREE,scene,camera,controls,renderer,E,fly,loadOffice,setOrg,get world(){return world},get quality(){return QUAL}};
+window.__vo={THREE,scene,camera,controls,renderer,E,fly,loadOffice,setOrg,focusRoom,focusEmp,openChat,backToPrev,get world(){return world},get quality(){return QUAL}};
 /* ───────── offices: load / unload with a short fade ───────── */
-const fadeEl=$('fade');let switching=false,pendingG=null;
+const fadeEl=$('fade');let switching=false,pendingG=null;const deskTags=[];
 function vacantScreen(sc){const {g,t}=sc;g.fillStyle='#0b0f16';g.fillRect(0,0,512,300);g.fillStyle='#1a2536';g.fillRect(24,24,464,6);g.fillStyle='#223149';g.font=`500 22px ${FONT}`;g.textAlign='center';g.direction='ltr';g.fillText('—',256,160);t.needsUpdate=true}
 function placeTeam(){
  const slots=world.desks,act_=AE();E.forEach(e=>{if(e.root)e.root.visible=false;e.screen=null});
  const free=slots.filter(d=>!act_.some(e=>e.id===d.emp));
- act_.forEach(e=>{const d=slots.find(x=>x.emp===e.id)||free.shift();if(!d)return;d.owner=e;e.desk=d;e.screen=d.screen;e.chair=d.chair;e.loc=deskEntry(e);
+ const take=pred=>{const i=free.findIndex(pred);return i<0?null:free.splice(i,1)[0]};
+ act_.forEach(e=>{let d=slots.find(x=>x.emp===e.id)||null;
+  if(d){const i=free.indexOf(d);if(i>=0)free.splice(i,1)}
+  d=d||take(x=>roomDept(x)===e.d)||take(()=>true);if(!d)return;d.owner=e;if(e.tagAnchor)e.tagAnchor.position.set(d.x,1.72,d.z);e.desk=d;e.screen=d.screen;e.chair=d.chair;e.loc=deskEntry(e);
   e.path=[];e.onArrive=null;e.onDone=null;e.spot=null;e.meetBound=false;e.inMeet=false;e.talking=false;e.arrived=false;
   const c=e.chair;e.root.visible=true;e.root.position.set(c.x,0,c.z);e.root.rotation.y=Math.PI;e.yaw=Math.PI;
   if(!e.task)nextTask(e,true);
   if(e.task&&A.some(a=>a.e===e.id)){e.st='wait';e.seated=false;e.standing=true;e.seat=null;e.root.position.set(c.x+.75,0,c.z+.55);e.yaw=0;e.root.rotation.y=0;e.cur=null;act(e,'wave')}
   else{e.st='work';e.seat=c;e.seated=true;e.standing=false;e.cur=null;act(e,'type');if(e.mixer)e.mixer.update(Math.random()*3);e.root.position.y=seatY(e)}});
- slots.forEach(d=>{if(!d.owner||!act_.includes(d.owner))vacantScreen(d.screen)});
+ deskTags.forEach(t=>{t.visible=false;t.removeFromParent()});deskTags.length=0;
+ slots.forEach(d=>{const empty=!d.owner||!act_.includes(d.owner);if(empty)vacantScreen(d.screen);
+  if(empty){if(!d.tag){const el=document.createElement('div');el.className='tag off';el.innerHTML='<b>مش في المكتب</b>';d.tag=new CSS2DObject(el);d.tag.position.set(d.x,1.66,d.z);scene.add(d.tag);deskTags.push(d.tag)}d.tag.visible=true}
+  else if(d.tag)d.tag.visible=false});
  /* one person starts on a coffee break */
  if(act_.length>=3){const e=act_[act_.length-1];if(e.st==='work'&&!A.some(a=>a.e===e.id)){e.task=null;e.st='out';e.seated=false;e.standing=true;e.seat=null;const sp=NAV.lounge[3];e.spot=sp;e.loc=loungeEntry(sp);e.root.position.set(sp.x,0,sp.z);e.yaw=sp.ang;e.root.rotation.y=sp.ang;e.seat=sp;e.seated=true;e.standing=false;e.cur=null;act(e,'sit');e.arrived=true;e.b=4;e.root.position.y=seatY(e)}}
  act_.forEach(e=>upgradeEmployee(e));

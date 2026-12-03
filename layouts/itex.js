@@ -1,18 +1,26 @@
-/* ITEX: technology. Cool blue and charcoal, 5000K light. (Stage 3 replaces the plan: glass partitions, screen wall, cable trays.) */
-import {planA} from './plan_a.js';
+/* ITEX: cool, technical, bright. Blue and charcoal, glass partitions, monitors, cable trays, 5000K.
+   One floor, four department rooms, wider and shallower than Beyond Data. */
+import { planDept } from './plan_dept.js';
+const DEPTS = [
+  { id: 'itex-ii', name: 'Information Intelligence' },
+  { id: 'itex-ar', name: 'آيتكس العربية' },
+  { id: 'itex-mi', name: 'مياه للزراعات' },
+  { id: 'itex-ae', name: 'آيتكس دبي' }
+];
 export default {
-  id: 'itex', group: 'itex', name: 'آيتكس', floorLabel: 'الدور ٤٢',
+  id: 'itex', group: 'itex', name: 'آيتكس', floorLabel: 'الدور ١٨',
   palette: {
-    hdri: 'assets/hdri/blue_photo_studio_1k.hdr', envI: {day: .6, night: .15},
-    light: {kelvin: 5000, lamp: '#dfeaff', lampI: 1, strip: '#d6e6ff', sun: '#eaf1ff', hemi: '#dbe8ff', exposure: 0},
+    hdri: 'assets/hdri/blue_photo_studio_1k.hdr', envI: { day: .9, night: .3 },
+    light: { kelvin: 5000, lamp: '#cfe2ff', lampI: .8, strip: '#dcecff', sun: '#eaf2ff', hemi: '#dfe8f4', exposure: 0 },
     deskTop: 'white', chairMat: 'chair',
     mats: {
-      floor: {c: '#59616b', r: .38, n: .08}, wood: {c: '#7d8791', r: .45, n: .2}, oak: {c: '#aeb6c0', r: .5},
-      wall: {c: '#c4ccd6', r: .9, n: .1}, white: {c: '#dfe5ec', r: .5}, accent: {c: '#1f4fd8', r: .5},
-      sofa: {c: '#2f4258', r: 1}, rug: {c: '#2e3a48', r: 1, n: .3}, dark: {c: '#14181d'}, chair: {c: '#1b2027'},
-      frame: {c: '#252b33', m: .8}, strip: {e: '#cfe2ff', ei: 1.2}, tile: {c: '#d9dee4', r: .25, n: .15}, brass: {c: '#8fa1b8', m: 1, r: .3}
+      floor: { c: '#7f858c', r: .35, n: .05 }, wood: { c: '#4a5a6b', r: .45 }, oak: { c: '#8a939c', r: .4 },
+      wall: { c: '#e3e8ee', r: .9, n: .1 }, white: { c: '#eef2f6', r: .5 }, trim: { c: '#f2f6fa' }, accent: { c: '#1d3550', r: .5 },
+      sofa: { c: '#43505c', r: 1 }, rug: { c: '#586470', r: 1, n: .3 }, dark: { c: '#151a20' }, chair: { c: '#20272e' },
+      frame: { c: '#2b333b', m: .7 }, strip: { e: '#dcecff', ei: 1.3 }, tile: { c: '#dfe4e9', r: .3, n: .12 }
     }
   },
-  cityRot: .9,
-  ...planA({brand: 'ITEX', sub: 'آيتكس', logo: {bg: '#0f1a2c', fg: '#6fb2ff'}})
+  cityRot: 1.2,
+  ...planDept({ brand: 'ITEX', sub: 'آيتكس', logo: { bg: '#16233a', fg: '#7fb2ff' },
+                depts: DEPTS, W: 24, D: 17, roomDepth: 4.8, desksPer: 3 })
 };
