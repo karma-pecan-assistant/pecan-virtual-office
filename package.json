@@ -1,0 +1,29 @@
+{
+  "name": "virtual-office",
+  "version": "3.0.0",
+  "private": true,
+  "description": "3D virtual finance office with AI employees (three.js). Arabic RTL UI.",
+  "type": "module",
+  "scripts": {
+    "serve": "http-server . -p 8080 -c-1",
+    "start": "http-server . -p 8080 -c-1 -o /index.html",
+    "optimize": "gltf-transform optimize"
+  },
+  "dependencies": {
+    "three": "^0.170.0"
+  },
+  "devDependencies": {
+    "@gltf-transform/cli": "4.5.1",
+    "http-server": "14.1.1"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "main": "office.js",
+  "directories": {
+    "doc": "docs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC"
+}

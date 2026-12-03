@@ -1,0 +1,19 @@
+<!DOCTYPE html><html><body style="margin:0;background:#888"><script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {FBXLoader} from 'three/addons/loaders/FBXLoader.js';
+import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
+const r=new THREE.WebGLRenderer({antialias:true});r.setSize(1500,520);r.outputColorSpace=THREE.SRGBColorSpace;document.body.appendChild(r.domElement);
+const s=new THREE.Scene();s.background=new THREE.Color(0x9aa3ad);s.add(new THREE.HemisphereLight(0xffffff,0x444444,2.2));const d=new THREE.DirectionalLight(0xffffff,2);d.position.set(2,4,5);s.add(d);
+const cam=new THREE.PerspectiveCamera(30,1500/520,.1,100);cam.position.set(0,1.0,7.2);cam.lookAt(0,.9,0);
+const gl=new GLTFLoader();gl.setMeshoptDecoder(MeshoptDecoder);
+const base=n=>n.replace(/^mixamorig\d*/,'');
+const anim=(await new FBXLoader().loadAsync('/assets/anims/'+(new URLSearchParams(location.search).get('a')||'idle')+'.fbx')).animations[0];
+const names=['noor','karim','laila','youssef','hala'];const mixers=[];window.bones={};
+for(let i=0;i<5;i++){const g=(await gl.loadAsync('/assets/chars/'+names[i]+'.glb')).scene;g.scale.setScalar(.01);g.position.x=(i-2)*1.25;s.add(g);
+ const map={};g.traverse(o=>{if(o.isBone)map[base(o.name)]=o.name;if(o.isMesh)o.frustumCulled=false});window.bones[names[i]]=Object.keys(map).length+' '+Object.values(map)[0];
+ const c=anim.clone();c.tracks=c.tracks.filter(t=>{const k=t.name.lastIndexOf('.');const nm=map[base(t.name.slice(0,k))];if(!nm)return false;const pr=t.name.slice(k+1);if(pr==='scale')return false;if(pr==='position'&&!/Hips/.test(nm))return false;t.name=nm+t.name.slice(k);if(t.name.endsWith('.position')&&/Hips/.test(nm)){for(let j=0;j<t.values.length;j+=3){t.values[j]=0;t.values[j+2]=0}}return true});
+ const m=new THREE.AnimationMixer(g);m.clipAction(c).play();m.update(1.2);mixers.push(m)}
+r.render(s,cam);window.done=true;
+</script></body></html>
