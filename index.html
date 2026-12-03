@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pecan Virtual Office</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="fade"></div>
+<div id="bubbles"></div>
+
+<div id="hud">
+  <div class="brand">
+    <div class="logo">P</div>
+    <div><b>Pecan Business Hub</b><span>Virtual office · Fifth Settlement, Cairo</span></div>
+  </div>
+
+  <div class="clock">
+    <div class="clock-top">
+      <span id="clockTime">11:15</span>
+      <span id="openBadge" class="badge open">Open</span>
+    </div>
+    <div class="clock-ctl">
+      <button id="playBtn" title="Play / pause time">▶</button>
+      <input id="timeSlider" type="range" min="0" max="24" step="0.0833" value="11.25">
+    </div>
+    <div class="clock-sub">Office hours 09:00 – 17:00 · Karma is always at the front desk</div>
+  </div>
+
+  <div class="viewbar">
+    <button id="btnExterior" class="seg">Exterior</button>
+    <button id="btnInterior" class="seg">Interior</button>
+    <button id="btnCut" class="ghost" title="Remove the roof to see the floor plan">Cutaway</button>
+  </div>
+
+  <div class="present">
+    <div class="present-head"><b>Present now</b><span id="presentCount">0</span></div>
+    <div id="presentList"></div>
+  </div>
+
+  <div class="minimap" id="minimapBox">
+    <canvas id="minimap" width="240" height="180"></canvas>
+    <div class="mm-cap">Click the plan to teleport</div>
+  </div>
+
+  <div class="rooms" id="rooms"></div>
+
+  <div id="crosshair"></div>
+  <div id="tip"></div>
+  <div id="hint">
+    <b id="hintTitle">Click to look around</b>
+    <span>W A S D move · Mouse look · Shift run · Esc releases the mouse · Click a person to open their card</span>
+  </div>
+
+  <div id="overheard" class="overheard hidden">
+    <div class="ov-head"><span class="ov-dot"></span><b>Overheard</b><em id="ovTopic">Chat</em></div>
+    <div id="ovLines"></div>
+  </div>
+</div>
+
+<aside id="panel" class="panel closed">
+  <button class="x" id="panelClose" aria-label="Close">×</button>
+  <div class="p-head">
+    <div class="avatar" id="pAvatar">A</div>
+    <div>
+      <h2 id="pName">Name</h2>
+      <div class="p-role" id="pRole">Role</div>
+    </div>
+  </div>
+  <div class="chips">
+    <span class="chip company" id="pCompany">Company</span>
+    <span class="chip status" id="pStatus">Working</span>
+    <span class="chip ai">AI agent · demo</span>
+  </div>
+  <div class="card">
+    <div class="card-t">Status <em id="pStateNote"></em></div>
+    <div id="pStateText">—</div>
+  </div>
+  <div class="card">
+    <div class="card-t">Current task <em>placeholder</em></div>
+    <div id="pTask">—</div>
+  </div>
+  <div class="card" id="pChatCard" style="display:none">
+    <div class="card-t">Chatting now</div>
+    <div id="pChat"></div>
+  </div>
+  <div class="card">
+    <div class="card-t">Connected tools</div>
+    <div class="tool"><span>✉ Email</span><i>Not connected</i></div>
+    <div class="tool"><span>▤ Drive</span><i>Not connected</i></div>
+  </div>
+  <button class="go" id="pGo">Walk to this person</button>
+  <div class="talk">
+    <div class="card-t">Talk</div>
+    <div class="talk-row">
+      <input id="pTalk" disabled placeholder="Talking to agents arrives in the next version">
+      <button disabled>Send</button>
+    </div>
+  </div>
+</aside>
+
+<script src="vendor/three.min.js"></script>
+<script src="js/world.js"></script>
+<script src="js/building.js"></script>
+<script src="js/people.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
