@@ -155,7 +155,7 @@ export function planDept(o = {}) {
     ...rooms.map(r => ({ t: 'slat', x: r.cx, z: zF - .85, len: Math.min(3.2, w - 1.8), h: 1.1, alongX: 1 })),
     ...rooms.map(r => ({ t: 'plant', d: 1, m: 'potted_plant_02', x: r.rect[0] + .75, z: zF - .55, s: .95 })),
     ...rooms.map(r => ({ t: 'sign', x: r.cx, z: zN + .55, y: 2.4, w: Math.min(2.2, w - 1.0), h: .34, text: r.name })),
-    ...rooms.map(r => ({ t: 'nameplate', x: r.cx - Math.min(3.2, w - 1.8) / 2 - .8, z: zF + .25, w: 1.3, h: .34, y: 1.0, text: r.name })),
+    ...rooms.map(r => ({ t: 'nameplate', x: r.cx, z: zF + .3, w: 2.0, h: .34, y: 1.0, text: r.name })),
     /* aisle detail between the zones: a bin and a planter box at each boundary */
     ...rooms.slice(1).map(r => ({ t: 'model', d: 1, m: 'metal_trash_can', x: r.rect[0] + .45, z: zF - 1.5, h: .45 })),
     ...rooms.slice(1).map(r => ({ t: 'model', m: 'planter_box_01', x: r.rect[0] - .45, z: zF - 1.5, w: .8 })),

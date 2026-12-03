@@ -135,7 +135,13 @@ function focusRoom(dept){
  if(!r){if(HLm)HLm.visible=false;goHome();return}
  const h=ensureHL();const[x0,z0,x1,z1]=r.rect;
  h.position.set((x0+x1)/2,.03,(z0+z1)/2);h.scale.set(x1-x0-.3,z1-z0-.3,1);h.visible=true;
- saveCam();fly(new THREE.Vector3(...r.cam.pos),new THREE.Vector3(...r.cam.tgt),1500)}
+ saveCam();let cp=new THREE.Vector3(...r.cam.pos),ct=new THREE.Vector3(...r.cam.tgt);
+ const asp=innerWidth/innerHeight;
+ if(asp<1){ /* portrait: fit the zone's width to the narrow axis, and its depth including the floor name plate */
+  const tv=Math.tan(camera.fov*Math.PI/360),zw=x1-x0+.8,zd=(z1-z0)+1.6;
+  const d=Math.min(46,Math.max((zw/2)/(tv*asp),(zd/2)/tv)*1.06),el=1.0;
+  ct=new THREE.Vector3((x0+x1)/2,.3,(z0+z1)/2+.2);cp=ct.clone().add(new THREE.Vector3(0,Math.sin(el)*d,Math.cos(el)*d))}
+ fly(cp,ct,1500)}
 function karmaList(){return GROUPS.map(g=>`<div class="kg">${esc(g.name)}</div>`+g.depts.map(d=>d.emps.map(id=>byId(id)).filter(Boolean).map(e=>`<button class="card" data-k="${e.id}"><div class="row"><span class="av" style="background:${e.hex}">${esc(e.name[0])}</span><div><div class="nm">${esc(e.name)}</div><div class="rl">${esc(d.name)} · ${esc(e.role)}</div></div></div></button>`).join('')).join('')).join('')}
 
 /* routes: every seat in the layout carries its hub and the points from that hub to the seat */
