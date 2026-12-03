@@ -109,10 +109,24 @@ form.say input{flex:1;min-height:42px;border-radius:12px;border:1px solid var(--
 @media(max-width:820px){#rooms{bottom:70px;max-width:calc(100% - 16px);overflow-x:auto}#rooms button{white-space:nowrap}}
 
 @media(max-width:820px){
- #panel{top:auto;bottom:76px;inset-inline:10px;width:auto;height:42vh}
  #top{top:10px;inset-inline:10px}.kpis{display:none}
- #sub{bottom:calc(42vh + 86px);max-width:calc(100% - 20px);font-size:14px}
+ #sub{max-width:calc(100% - 20px);font-size:14px}
  #tools{bottom:10px}#tools button{padding:0 9px;font-size:13px}
+}
+#fade{position:absolute;inset:0;background:#0d0f12;opacity:0;pointer-events:none;transition:opacity .35s;z-index:3}
+#fade.on{opacity:1}
+#dl{position:absolute;left:14px;bottom:80px;min-width:190px;padding:8px 12px 7px;font-size:12px;color:var(--mut);z-index:4;display:flex;flex-direction:column;gap:6px}
+#dl i{display:block;height:3px;border-radius:3px;background:var(--amber);width:0;transition:width .3s}
+#pTog{width:44px;height:44px;min-height:44px;padding:0;display:grid;place-items:center;color:var(--ink);cursor:pointer;flex:none}
+#pTog svg{width:22px;height:22px}
+#app.pc #panel,#app.pc .kpis{display:none}
+#scrim{display:none}
+@media(max-width:820px){
+ #panel{display:flex!important;top:0;bottom:0;inset-inline:auto;left:0;width:min(88vw,380px);height:auto;border-radius:0 var(--r) var(--r) 0;z-index:7;transition:transform .25s}
+ #app.pc #panel{transform:translateX(-110%);visibility:hidden;transition:transform .25s,visibility 0s .25s}
+ #app:not(.pc) #scrim{display:block;position:absolute;inset:0;background:rgba(0,0,0,.5);z-index:6}
+ #sub{bottom:86px!important}
+ #dl{bottom:70px}
 }
 @media(prefers-reduced-motion:reduce){.tag,.prog i,#loading{transition:none}}
 </style>
@@ -121,6 +135,9 @@ form.say input{flex:1;min-height:42px;border-radius:12px;border:1px solid var(--
 <body>
 <div id="app">
   <div id="scene" aria-label="مشهد المكتب ثلاثي الأبعاد"></div>
+  <div id="fade"></div>
+  <div id="dl" class="glass" hidden><i></i><span></span></div>
+  <div id="scrim"></div>
 
   <div id="loading"><div class="lw"><h1>مكتبي الافتراضي</h1><div style="color:var(--mut)">الدور ٤٢ · فريق المالية</div><div class="lbar"><i id="lp"></i></div><p id="lt">بنجهز المكتب…</p></div></div>
 
@@ -132,6 +149,7 @@ form.say input{flex:1;min-height:42px;border-radius:12px;border:1px solid var(--
       <div class="kpi"><b id="k3">٠</b><span>خلصت النهارده</span></div>
       <div class="kpi"><b id="k4">٠</b><span>ساعات اتوفرت</span></div>
     </div>
+    <button id="pTog" class="glass" aria-label="إظهار أو إخفاء لوحة الفريق" aria-expanded="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></svg></button>
   </header>
 
   <div id="org"><div class="orow"><button id="karma" class="kbtn">★ كارما · سكرتيرة</button><div id="orgG" class="pills"></div></div><div id="orgD" class="pills" hidden></div><div id="kPop" class="glass" hidden></div></div>

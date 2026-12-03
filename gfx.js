@@ -8,54 +8,19 @@ import {GTAOPass} from 'three/addons/postprocessing/GTAOPass.js';
 import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
 import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
 
-export function upgrade({renderer, scene, camera, M, office}) {
-  const Q = new URLSearchParams(location.search);
-  let quality = Q.get('q') || (()=>{try{return localStorage.getItem('vo-q')}catch(e){return null}})() || 'high';
-  const tl = new THREE.TextureLoader();
-  const T = (n, k, srgb) => { const t = tl.load(`assets/tex/${n}_${k}.jpg`); if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; return t; };
-  const tileOf = new Map();
-  function pbr(m, name, tile, tint, rough) {
-    m.map = T(name, 'c', true); m.normalMap = T(name, 'n'); m.roughnessMap = T(name, 'r');
-    m.normalScale = new THREE.Vector2(.8, .8); m.roughness = rough ?? 1; m.metalness = 0; m.color.set(tint || '#ffffff'); m.needsUpdate = true; tileOf.set(m, tile);
+export function upgrade({renderer, scene, camera, quality}) {
+  /* per-office HDRI image-based lighting; PMREM results are cached by url */
+  const envCache = new Map(); const rgbe = new RGBELoader(); let envToken = 0;
+  function setEnv(url, intensity) {
+    const tok = ++envToken;
+    const apply = t => { if (tok !== envToken) return; scene.environment = t; scene.environmentIntensity = intensity };
+    if (envCache.has(url)) { apply(envCache.get(url)); return Promise.resolve() }
+    return new Promise(res => rgbe.load(url, tex => {
+      tex.mapping = THREE.EquirectangularReflectionMapping;
+      const pm = new THREE.PMREMGenerator(renderer); const t = pm.fromEquirectangular(tex).texture; tex.dispose(); pm.dispose();
+      envCache.set(url, t); apply(t); res();
+    }, undefined, () => res()));
   }
-  pbr(M.floor, 'Concrete034', 2.6, '#cfd2d6', .6); M.floor.normalScale.set(.12,.12);
-  pbr(M.wood, 'WoodFloor040', 1.3, '#f0e2cf', .9);
-  pbr(M.wall, 'PaintedPlaster017', 2.4, '#f2eee8', .95);
-  pbr(M.white, 'PaintedPlaster017', 1.6, '#f6f4f0', .8);
-  pbr(M.tile, 'Tiles141', 1.4, '#f4f4f1', .35);
-  pbr(M.rug, 'Carpet016', 1.2, '#7d8fa3', 1);
-  M.glass.metalness = 0; M.glass.roughness = .02; M.glass.opacity = .14; M.glass.envMapIntensity = 2.5;
-  function fixUV(mesh) {
-    const g = mesh.geometry; if (g.type !== 'BoxGeometry' || g.userData.uv) return; const ts = tileOf.get(mesh.material); if (!ts) return;
-    const {width: w, height: h, depth: d} = g.parameters, uv = g.attributes.uv, dims = [[d, h], [d, h], [w, d], [w, d], [w, h], [w, h]];
-    for (let f = 0; f < 6; f++) for (let k = 0; k < 4; k++) { const i = f * 4 + k; uv.setXY(i, uv.getX(i) * dims[f][0] / ts, uv.getY(i) * dims[f][1] / ts); }
-    uv.needsUpdate = true; g.userData.uv = 1;
-  }
-  office.traverse(o => { if (o.isMesh) fixUV(o); });
-
-  /* HDRI */
-  new RGBELoader().load('assets/photo_studio_loft_hall_1k.hdr', tex => {
-    tex.mapping = THREE.EquirectangularReflectionMapping;
-    const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromEquirectangular(tex).texture; tex.dispose(); pm.dispose(); scene.environmentIntensity = scene.userData.envI || .8;
-  });
-
-  /* models */
-  const gl = new GLTFLoader(); const names = ['modern_arm_chair_01', 'mid_century_lounge_chair', 'modern_coffee_table_01', 'potted_plant_02', 'potted_plant_04'];
-  const models = {};
-  Promise.all(names.map(n => new Promise(res => gl.load(`assets/models/${n}.gltf`, g => {
-    g.scene.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; [].concat(o.material).forEach(m => { if (m.alphaMap || (m.map && m.transparent)) { m.alphaTest = .45; m.transparent = false; m.depthWrite = true; m.side = THREE.DoubleSide; } }); } });
-    models[n] = g.scene; res();
-  }, undefined, () => res())))).then(() => {
-    const place = (n, x, z, ry, o) => { const src = models[n]; if (!src) return null; const m = src.clone(true); const b = new THREE.Box3().setFromObject(m), sz = b.getSize(new THREE.Vector3()), c = b.getCenter(new THREE.Vector3());
-      const s = o.w ? o.w / sz.x : o.h / sz.y; const w = new THREE.Group(); m.position.set(-c.x, -b.min.y, -c.z); w.add(m); w.scale.setScalar(s); w.position.set(x, 0, z); w.rotation.y = ry; office.add(w); return w; };
-    // hide box sofas
-    M.sofa.color.set('#56677a'); M.sofa.roughness = 1;
-    place('mid_century_lounge_chair', -8.95, 3.7, -Math.PI / 2, {w: .9}); place('modern_arm_chair_01', -8.95, 5.5, -Math.PI / 2, {w: .9});
-    place('modern_coffee_table_01', -10.4, 4.6, Math.PI / 2, {w: 0.95});
-    // plants: hide procedural, drop models
-    office.children.slice().forEach(g => { if (g.userData && g.userData.plant) { g.visible = false; const k = (Math.round(g.position.x + g.position.z) & 1) ? 'potted_plant_02' : 'potted_plant_04'; place(k, g.position.x, g.position.z, g.position.x, {h: 1.0 + .5 * g.userData.s}); } });
-  });
-
   /* post */
   let composer = null;
   function build() {
@@ -73,6 +38,8 @@ export function upgrade({renderer, scene, camera, M, office}) {
   return {
     render() { if (composer && quality !== 'low') composer.render(); else renderer.render(scene, camera); },
     resize(w, h) { if (composer) composer.setSize(w, h); },
+    setEnv,
+    setQuality(q) { quality = q; if (q !== 'low' && !composer) build() },
     toggle() { quality = quality === 'low' ? 'high' : 'low'; if (quality !== 'low' && !composer) build(); try { localStorage.setItem('vo-q', quality) } catch (e) {} return quality; },
     get quality() { return quality; }
   };
