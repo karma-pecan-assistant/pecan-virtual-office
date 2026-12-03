@@ -48,7 +48,7 @@
 
   /* ----- sofa builder ----- */
   function sofa(x, z, ry, w, fabric, parent) {
-    const g = new T.Group(); g.position.set(x, 0, z); g.rotation.y = ry; (parent || I).add(g);
+    const g = new T.Group(); g.position.set(x, 0, z); g.rotation.y = ry; (parent || I).add(g); g.userData = { kind: 'sofa', w, fabric };
     const f = mat(fabric, 0.9), dk = mat(new T.Color(fabric).multiplyScalar(0.88).getStyle(), .9);
     [-1, 1].forEach(s => [-1, 1].forEach(t => box(0.05, 0.12, 0.05, M.walnut, s * (w / 2 - 0.08), 0.06, t * 0.35, g)));
     box(w, 0.14, 0.86, dk, 0, 0.19, 0, g);

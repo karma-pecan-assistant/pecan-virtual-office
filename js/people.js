@@ -82,17 +82,17 @@
   /* ---------- roster ---------- */
   const S = VO.seats, PI = Math.PI;
   const P = [
-    { id: 'karma', name: 'Karma', role: 'Receptionist & Office Manager', company: 'fd', state: 'working', task: 'Greeting visitors and routing requests to the right team.', cfg: { sit: 1, shirt: '#b0884f', jacket: '#2b2e34', tie: '#c0732f', skin: 1, longHair: 1, hair: '#2a1b14', headset: 1 }, pos: { x: -7.6, z: 3.4 - 0.72, yaw: PI }, always: true, anim: 'type', ai: true },
-    { id: 'mona', name: 'Mona Adel', role: 'Finance Manager', company: 'bd', state: 'working', task: 'Reviewing the month-end close checklist.', cfg: { sit: 1, shirt: '#e9edf5', jacket: '#25324a', tie: '#2f6fb5', skin: 1, longHair: 1, hair: '#2a1b14', glasses: 1 }, seat: 'bdM', anim: 'type' },
+    { id: 'karma', name: 'Karma', role: 'Receptionist & Office Manager', company: 'fd', state: 'working', task: 'Greeting visitors and routing requests to the right team.', cfg: { sit: 1, shirt: '#b0884f', jacket: '#2b2e34', tie: '#c0732f', skin: 1, hair: '#2a1b14', headset: 1 }, pos: { x: -7.6, z: 3.4 - 0.72, yaw: PI }, always: true, anim: 'type', ai: true },
+    { id: 'mona', name: 'Mona Adel', role: 'Finance Manager', company: 'bd', state: 'working', task: 'Reviewing the month-end close checklist.', cfg: { sit: 1, shirt: '#e9edf5', jacket: '#25324a', tie: '#2f6fb5', skin: 1, hair: '#2a1b14', glasses: 1 }, seat: 'bdM', anim: 'type' },
     { id: 'karim', name: 'Karim Samy', role: 'Tax Specialist', company: 'bd', state: 'done', task: 'Finished the VAT return draft. Waiting for the next assignment.', cfg: { sit: 1, shirt: '#7fa3c9', skin: 0, hair: '#1b1b1b', phone: 1 }, seat: 'bdR1L', anim: 'phone' },
     { id: 'nour', name: 'Nour Hassan', role: 'HR Officer', company: 'bd', state: 'done', task: 'Attendance report sent. Chatting with a colleague.', cfg: { sit: 0, shirt: '#d9a7a0', pants: '#3b3f4a', skin: 0, longHair: 1, hair: '#4a2d1c' }, pos: { x: -1.0, z: 6.6, yaw: PI / 2 }, anim: 'talk', talk: 'A' },
     { id: 'youssef', name: 'Youssef Ibrahim', role: 'Accountant', company: 'bd', state: 'break', task: 'Coffee break at the buffet.', cfg: { sit: 0, shirt: '#8aa0b8', pants: '#3a3f4a', skin: 2, hair: '#1b1410', cup: 1 }, pos: { x: 6.9, z: -4.85, yaw: PI }, anim: 'sip' },
     { id: 'omar', name: 'Omar Fathy', role: 'Operations Manager', company: 'pe', state: 'working', task: 'Planning this week\'s client deliveries.', cfg: { sit: 1, shirt: '#f1e8dc', jacket: '#4a3526', tie: '#c0732f', skin: 2, hair: '#17120e', glasses: 1 }, seat: 'peM', anim: 'type' },
-    { id: 'salma', name: 'Salma Reda', role: 'Marketing Specialist', company: 'pe', state: 'working', task: 'Writing the campaign brief for next month.', cfg: { sit: 1, shirt: '#c98b5e', skin: 1, longHair: 1, hair: '#241812' }, seat: 'peR1L', anim: 'type' },
+    { id: 'sherif', name: 'Sherif Reda', role: 'Marketing Specialist', company: 'pe', state: 'working', task: 'Writing the campaign brief for next month.', cfg: { sit: 1, shirt: '#c98b5e', skin: 1, hair: '#241812' }, seat: 'peR1L', anim: 'type' },
     { id: 'tamer', name: 'Tamer Wael', role: 'Project Coordinator', company: 'pe', state: 'waiting', task: 'Waiting outside the meeting room for the 12:00 client call.', cfg: { sit: 0, shirt: '#6a7f98', pants: '#2a2f3a', skin: 0, hair: '#201812' }, pos: { x: 3.25, z: 5.7, yaw: PI / 2 }, anim: 'wait' },
-    { id: 'heba', name: 'Heba Nabil', role: 'Support Agent', company: 'pe', state: 'break', task: 'Tea break in the rest area.', cfg: { sit: 1, sofa: 1, shirt: '#8aa88e', skin: 1, bun: 1, hair: '#2b1a12', cup: 1 }, pos: { x: 1.4, z: 1.75, yaw: 0 }, anim: 'sip' },
-    { id: 'layla', name: 'Layla Mostafa', role: 'Product Manager', company: 'ba', state: 'working', task: 'Prioritising features for the next Balado release.', cfg: { sit: 1, shirt: '#e6efe9', jacket: '#245e4b', tie: '#2e8b6e', skin: 0, longHair: 1, hair: '#5a3a22' }, seat: 'baM', anim: 'type' },
-    { id: 'rana', name: 'Rana Gamal', role: 'Content Writer', company: 'ba', state: 'done', task: 'Submitted this week\'s content for review. Chatting with a colleague.', cfg: { sit: 0, shirt: '#9fc4b2', pants: '#3b3f4a', skin: 1, bun: 1, hair: '#26180f' }, pos: { x: 0.1, z: 6.6, yaw: -PI / 2 }, anim: 'talk', talk: 'B' },
+    { id: 'hassan', name: 'Hassan Nabil', role: 'Support Agent', company: 'pe', state: 'break', task: 'Tea break in the rest area.', cfg: { sit: 1, sofa: 1, shirt: '#8aa88e', skin: 1, hair: '#2b1a12', cup: 1 }, pos: { x: 1.4, z: 1.75, yaw: 0 }, anim: 'sip' },
+    { id: 'tarek', name: 'Tarek Mostafa', role: 'Product Manager', company: 'ba', state: 'working', task: 'Prioritising features for the next Balado release.', cfg: { sit: 1, shirt: '#e6efe9', jacket: '#245e4b', tie: '#2e8b6e', skin: 0, hair: '#5a3a22' }, seat: 'baM', anim: 'type' },
+    { id: 'rana', name: 'Rana Gamal', role: 'Content Writer', company: 'ba', state: 'done', task: 'Submitted this week\'s content for review. Chatting with a colleague.', cfg: { sit: 0, shirt: '#9fc4b2', pants: '#3b3f4a', skin: 1, hair: '#26180f' }, pos: { x: 0.1, z: 6.6, yaw: -PI / 2 }, anim: 'talk', talk: 'B' },
     { id: 'adam', name: 'Adam Saeed', role: 'Content Editor', company: 'ba', state: 'waiting', task: 'Waiting at reception to be seen by Karma.', cfg: { sit: 0, shirt: '#4e6c80', pants: '#2a2f3a', skin: 2, hair: '#17120e' }, pos: { x: -4.9, z: 5.5, yaw: -2.37 }, anim: 'wait' },
   ];
   P.forEach((p, i) => {
@@ -134,7 +134,7 @@
     { topic: 'الشغل', lines: [
       ['B', 'خلصتي تقرير الحضور؟'],
       ['A', 'خلصته وبعتّه لأستاذة منى من ساعة.'],
-      ['B', 'الحمد لله. أنا خلصت نصوص الأسبوع ومستنية موافقة أستاذة ليلى.'],
+      ['B', 'الحمد لله. أنا خلصت نصوص الأسبوع ومستنية موافقة أستاذ طارق.'],
       ['A', 'إن شاء الله تعدي من أول مرة.'],
       ['B', 'يارب، مش ناقصة تعديلات النهاردة هههه.'] ] },
     { topic: 'الويكند', lines: [
@@ -204,7 +204,7 @@
   VO.animatePeople = function (t, camPos, dt) {
     const ts = VO.talkState; ts.t += dt;
     if (ts.t > ts.lineDur) { ts.t = 0; ts.line++; if (ts.line >= VO.convos[ts.idx].lines.length) { ts.line = 0; ts.idx = (ts.idx + 1) % VO.convos.length; ts.t = -2.2; } }
-    P.forEach(p => { if (p.visible) animate(p, t, camPos, dt); });
+    P.forEach(p => { if (p.visible) { animate(p, t, camPos, dt); if (p.av) VO.poseAvatar(p, t, dt); } });
   };
   VO.setHours = function (hour) {
     const open = hour >= 9 && hour < 17;

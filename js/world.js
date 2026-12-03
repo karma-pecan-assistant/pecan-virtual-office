@@ -8,7 +8,7 @@ window.VO = (function () {
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = T.PCFSoftShadowMap;
   renderer.toneMapping = T.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 0.92;
+  renderer.toneMappingExposure = 0.78;
   const scene = new T.Scene();
   const camera = new T.PerspectiveCamera(60, 1, 0.1, 400);
 
@@ -177,7 +177,7 @@ window.VO = (function () {
 
   /* ---------- plants / props ---------- */
   function plant(x, z, s = 1, parent) {
-    const g = new T.Group(); g.position.set(x, 0, z); (parent || I).add(g);
+    const g = new T.Group(); g.position.set(x, 0, z); (parent || I).add(g); g.userData = { kind: 'plant', s };
     cyl(0.22 * s, 0.17 * s, 0.4 * s, M.pot, 0, 0.2 * s, 0, g);
     cyl(0.2 * s, 0.2 * s, 0.02, mat('#3a2a1e', 1), 0, 0.4 * s, 0, g);
     const r = rngMaker(Math.floor(x * 31 + z * 17 + 5));

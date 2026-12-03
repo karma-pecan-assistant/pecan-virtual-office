@@ -30,7 +30,7 @@
     sun.position.copy(dir).multiplyScalar(90); sun.target.position.set(0, 0, 0);
     const day = clamp(el * 2.2, 0, 1);
     sun.intensity = 3.4 * day; sun.color.set('#ffb070').lerp(new T.Color('#fff4e2'), clamp(el * 2.5, 0, 1));
-    hemi.intensity = lerp(0.18, 0.72, day); hemi.color.set('#6f80b5').lerp(new T.Color('#dcebff'), day);
+    hemi.intensity = lerp(0.1, 0.3, day); VO.setEnv && VO.setEnv(day); hemi.color.set('#6f80b5').lerp(new T.Color('#dcebff'), day);
     skyMat.uniforms.top.value.copy(keyColor(hour, 1)); skyMat.uniforms.bot.value.copy(keyColor(hour, 2));
     scene.fog.color.copy(keyColor(hour, 2));
     const open = VO.setHours(hour);
@@ -47,7 +47,7 @@
   const st = { mode: 'exterior', pos: new T.Vector3(-4, FLOOR + 1.62, 7.6), yaw: 0.3, pitch: 0, locked: false, cut: false, selected: null, tp: null,
     orb: { az: 0.55, pol: 0.2, dist: 37, tx: 0, ty: 2.2, tz: 2 } };
   const keys = {};
-  function setSize() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
+  function setSize() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); VO.resizeFx && VO.resizeFx(w, h); }
   addEventListener('resize', setSize); setSize();
 
   function setMode(m, instant) {
@@ -219,7 +219,7 @@
     VO.people.forEach(p => { const wp = p.group.position; const d = camera.position.distanceTo(v3.set(wp.x, FLOOR + 1.6, wp.z)); const k = clamp(d * 0.11, 0.62, 1.9); p.label.scale.set(1.5 * k, 0.46 * k, 1); p.label.visible = st.mode === 'interior' ? d < 13 : false; });
     sky.position.copy(camera.position);
     updateConvo(); if (frame % 3 === 0) { updateTip(); } if (frame % 6 === 0) drawMinimap();
-    renderer.render(scene, camera);
+    (VO.render || renderer.render.bind(renderer))(scene, camera);
   }
 
   /* ---------- screenshot / debug hooks ---------- */
@@ -233,6 +233,6 @@
   VO.state = st;
   applyTime(); setMode('exterior', true);
   if (Q.get('view') === 'interior') { setMode('interior', true); teleport(parseFloat(Q.get('x') || -4), parseFloat(Q.get('z') || 7.4), parseFloat(Q.get('yaw') || 0.25), parseFloat(Q.get('pitch') || 0)); }
-  document.body.dataset.ready = '1';
+  Promise.all([VO.avatarsPromise, VO.gfxPromise]).then(() => { document.body.dataset.ready = '1'; });
   loop();
 })(window.VO);

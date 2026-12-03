@@ -25,3 +25,10 @@ All people are placeholders. Edit the roster in `js/people.js` (name, role, comp
 
 ## Next steps
 Connect each person to an agent (email, Drive) behind a small backend, make the "talk" box live, move people between rooms by schedule, add a mobile touch joystick.
+
+## Graphics upgrade (Dec 3)
+- Lighting: Poly Haven HDRI `photo_studio_loft_hall` (CC0) as image-based lighting, ACES filmic tone mapping, soft shadows, GTAO ambient occlusion, subtle bloom (js/gfx.js). "Quality" button (top right) switches to fast rendering; `?q=low` also works.
+- Materials: ambientCG (CC0) PBR textures with normal and roughness maps: WoodFloor040, WoodFloor051, Wood049, Carpet016, PaintedPlaster017, Concrete034, Tiles141, Marble012.
+- Models: Poly Haven (CC0) sofa_03, modern_arm_chair_01, mid_century_lounge_chair, modern_coffee_table_01, potted_plant_02, potted_plant_04 replace the box furniture and plants. Other props are still procedural.
+- Everything is embedded (assets/tex-data.js, assets/models-data.js) so index.html works offline by double-click.
+- Poly Haven and ambientCG assets are CC0: no attribution needed, credit given here anyway.
