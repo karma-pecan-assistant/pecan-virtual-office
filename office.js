@@ -22,7 +22,8 @@ const lowSpec=(navigator.hardwareConcurrency||8)<=4||(navigator.deviceMemory||8)
 const renderer=new THREE.WebGLRenderer({antialias:!coarse,powerPreference:'high-performance'});
 const soft=(()=>{try{const gl=renderer.getContext(),x=gl.getExtension('WEBGL_debug_renderer_info');return /swiftshader|llvmpipe|softpipe|software|basic render/i.test(x?String(gl.getParameter(x.UNMASKED_RENDERER_WEBGL)):'')}catch{return false}})();
 /* quality preset: low = no post stack, pixel ratio 1, small shadow map (none on software GL), fewer props, half-size textures and HDRI */
-let QUAL=QS.get('q')||savedQ||((coarse||lowSpec||soft)?'low':'high');
+/* software GL cannot run the high pipeline (post stack + GTAO allocate and render blank), so it always takes low */
+let QUAL=soft?'low':(QS.get('q')||savedQ||((coarse||lowSpec)?'low':'high'));
 const LOW=()=>QUAL==='low';
 renderer.setPixelRatio(QUAL==='low'?Math.min(devicePixelRatio,soft?.75:1):Math.min(devicePixelRatio,1.75));
 renderer.shadowMap.enabled=!(QUAL==='low'&&soft);renderer.shadowMap.type=QUAL==='low'?THREE.BasicShadowMap:THREE.PCFSoftShadowMap;
@@ -365,7 +366,9 @@ function focusOn(e){if(!e||!e.root)return;saveCam();
  const p=e.root.position.clone(),a=e.root.rotation.y;
  const f=new THREE.Vector3(Math.sin(a),0,Math.cos(a)),r=new THREE.Vector3(Math.cos(a),0,-Math.sin(a));
  const tgt=p.clone().add(new THREE.Vector3(0,1.45,0));
- const pos=tgt.clone().addScaledVector(f,2.55).addScaledVector(r,1.05);pos.y=1.6;
+ const rm=(LAY&&LAY.rooms||[]).find(x=>x.hub===e.desk.hub);
+ const side=rm?Math.sign(((rm.rect[0]+rm.rect[2])/2)-p.x)||1:1;
+ const pos=tgt.clone().addScaledVector(f,2.55).addScaledVector(r,1.05*side);pos.y=1.6;
  if(matchMedia('(max-width:820px)').matches){tgt.y-=.62;pos.y-=.12}
  safeCam(pos);fly(pos,tgt,1200)}
 let mode='view';const keys={};let yaw=Math.PI,pitch=0,walkTo=null;const joyV={x:0,y:0};
@@ -455,6 +458,13 @@ addEventListener('keydown',ev=>{if(ev.key==='Escape'&&matchMedia('(max-width:820
 /* phones: the two secondary controls live behind the ⋯ button so the bar fits */
 if(matchMedia('(max-width:820px)').matches){const pop=$('morePop');pop.append($('bSpeed'),$('bPause'));$('more').hidden=false}
 $('more').addEventListener('click',()=>{const p=$('morePop');p.hidden=!p.hidden});
+/* phone sheet: drag the grip down to dismiss, and the camera goes back where it was */
+(()=>{const g=$('sheetGrip'),pn=$('panel');let y0=null,dy=0;
+ const end=()=>{if(y0==null)return;y0=null;pn.style.transition='';pn.style.transform='';
+  if(dy>90){setPanel(false);chatE=null;showView('vTeam');backToPrev();render()}};
+ g.addEventListener('pointerdown',ev=>{if(!matchMedia('(max-width:820px)').matches)return;y0=ev.clientY;dy=0;pn.style.transition='none';try{g.setPointerCapture(ev.pointerId)}catch{}});
+ g.addEventListener('pointermove',ev=>{if(y0==null)return;dy=Math.max(0,ev.clientY-y0);pn.style.transform='translateY('+dy+'px)'});
+ g.addEventListener('pointerup',end);g.addEventListener('pointercancel',end)})();
 window.__vo={THREE,scene,camera,controls,renderer,E,fly,loadOffice,setOrg,focusRoom,focusEmp,openChat,backToPrev,get world(){return world},get quality(){return QUAL}};
 /* ───────── offices: load / unload with a short fade ───────── */
 const fadeEl=$('fade');let switching=false,pendingG=null;const deskTags=[];

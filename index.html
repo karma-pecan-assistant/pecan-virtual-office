@@ -178,7 +178,7 @@ form.say input{flex:1;min-height:42px;border-radius:12px;border:1px solid var(--
 #morePop[hidden]{display:none}
 @media(max-width:820px){
  #panel{top:auto;bottom:0;left:0;right:0;inset-inline:0;width:auto;height:47vh;max-height:47vh;border-radius:18px 18px 0 0;box-shadow:0 -18px 40px rgba(0,0,0,.45)}
- #panel::before{content:"";display:block;width:44px;height:4px;border-radius:4px;background:rgba(255,255,255,.35);margin:7px auto 3px}
+ #sheetGrip{display:grid}
  #tools{left:6px;right:6px;bottom:6px;transform:none;max-width:none;overflow:visible;flex-wrap:nowrap;justify-content:space-between;gap:3px;padding:4px}
  #tools button{flex:1 1 auto;min-width:0;min-height:32px;font-size:11.5px;padding:0 5px;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
  #bSpeed,#bPause{display:none}
@@ -186,6 +186,14 @@ form.say input{flex:1;min-height:42px;border-radius:12px;border:1px solid var(--
  .cbody{max-height:78px}
  #rooms{bottom:50px}
 }
+
+.callrow{padding:6px 10px 0;border-top:1px solid var(--line)}
+#cCall{width:100%;min-height:34px;font-size:12.5px;border:1px solid var(--line);border-radius:10px;background:rgba(255,255,255,.05);color:var(--mut);opacity:.75;cursor:not-allowed}
+#cCall span{margin-inline-start:6px;padding:0 6px;border-radius:6px;background:rgba(255,190,90,.18);color:var(--amber);font-size:10px;font-weight:700}
+
+#sheetGrip{display:none;place-items:center;height:22px;touch-action:none;cursor:grab;flex:none}
+#sheetGrip i{width:44px;height:4px;border-radius:4px;background:rgba(255,255,255,.35);display:block}
+@media(max-width:820px){#sheetGrip{display:grid}#app.pc #panel{display:none!important}}
 </style>
 <script type="importmap">{"imports":{"three":"./vendor/three/build/three.module.js","three/addons/":"./vendor/three/addons/"}}</script>
 </head>
@@ -212,7 +220,7 @@ form.say input{flex:1;min-height:42px;border-radius:12px;border:1px solid var(--
     <div id="org"><button id="dTog" aria-label="أقسام الشركة" aria-expanded="false" hidden>▾</button><div class="orow"><button id="karma" class="kbtn">★ كارما · سكرتيرة</button><div id="orgG" class="pills"></div></div><div id="orgD" class="pills" hidden></div><div id="kPop" class="glass" hidden></div></div>
   </header>
 
-  <aside id="panel" class="glass">
+  <aside id="panel" class="glass"><div id="sheetGrip" aria-label="اسحب لأسفل للإغلاق"><i></i></div>
     <section class="view on" id="vTeam">
       <div class="tabs" role="tablist">
         <button class="on" data-tab="team">الفريق</button>
@@ -236,6 +244,7 @@ form.say input{flex:1;min-height:42px;border-radius:12px;border:1px solid var(--
       <div id="cAlert"></div>
       <div class="scroll"><div class="msgs" id="msgs"></div></div>
       <div class="chips" id="chips"></div>
+      <div class="callrow"><button type="button" id="cCall" disabled title="المكالمة الصوتية لسه مش جاهزة">📞 اتصال صوتي <span>قريباً</span></button></div>
       <form class="say" id="cForm"><button type="button" class="mic" id="cMic" hidden aria-label="اتكلم">مايك</button><input id="cIn" placeholder="اكتب رسالة…" autocomplete="off"><button class="pri" type="submit">ابعت</button></form>
     </section>
 
