@@ -135,7 +135,7 @@ function focusRoom(dept){
  if(!r){if(HLm)HLm.visible=false;goHome();return}
  const h=ensureHL();const[x0,z0,x1,z1]=r.rect;
  h.position.set((x0+x1)/2,.03,(z0+z1)/2);h.scale.set(x1-x0-.3,z1-z0-.3,1);h.visible=true;
- saveCam();fly(safeCam(new THREE.Vector3(...r.cam.pos)),new THREE.Vector3(...r.cam.tgt),1500)}
+ saveCam();fly(new THREE.Vector3(...r.cam.pos),new THREE.Vector3(...r.cam.tgt),1500)}
 function karmaList(){return GROUPS.map(g=>`<div class="kg">${esc(g.name)}</div>`+g.depts.map(d=>d.emps.map(id=>byId(id)).filter(Boolean).map(e=>`<button class="card" data-k="${e.id}"><div class="row"><span class="av" style="background:${e.hex}">${esc(e.name[0])}</span><div><div class="nm">${esc(e.name)}</div><div class="rl">${esc(d.name)} · ${esc(e.role)}</div></div></div></button>`).join('')).join('')).join('')}
 
 /* routes: every seat in the layout carries its hub and the points from that hub to the seat */
@@ -483,7 +483,7 @@ function placeTeam(){
   else{e.st='work';e.seat=c;e.seated=true;e.standing=false;e.cur=null;act(e,'type');if(e.mixer)e.mixer.update(Math.random()*3);e.root.position.y=seatY(e)}});
  deskTags.forEach(t=>{t.visible=false;t.removeFromParent()});deskTags.length=0;
  slots.forEach(d=>{const empty=!d.owner||!act_.includes(d.owner);if(empty)vacantScreen(d.screen);
-  if(empty){if(!d.tag){const el=document.createElement('div');el.className='tag off';el.innerHTML='<b>مش في المكتب</b>';d.tag=new CSS2DObject(el);d.tag.position.set(d.x,1.66,d.z);scene.add(d.tag);deskTags.push(d.tag)}d.tag.visible=true}
+  if(empty){if(d.tag)d.tag.visible=false}
   else if(d.tag)d.tag.visible=false});
  /* one person starts on a coffee break */
  if(act_.length>=3){const e=act_[act_.length-1];if(e.st==='work'&&!A.some(a=>a.e===e.id)){e.task=null;e.st='out';e.seated=false;e.standing=true;e.seat=null;const sp=NAV.lounge[3];e.spot=sp;e.loc=loungeEntry(sp);e.root.position.set(sp.x,0,sp.z);e.yaw=sp.ang;e.root.rotation.y=sp.ang;e.seat=sp;e.seated=true;e.standing=false;e.cur=null;act(e,'sit');e.arrived=true;e.b=4;e.root.position.y=seatY(e)}}

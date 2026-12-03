@@ -233,6 +233,32 @@ export function buildWorld(layout, opts = {}) {
         for (let i = 0; i < 7; i++) { const m = new THREE.Mesh(own(new THREE.IcosahedronGeometry(.28 * s, 0)), i % 2 ? M.leaf : M.leaf2); m.position.set((R() - .5) * .4 * s, (.6 + R() * .7) * s, (R() - .5) * .4 * s); m.scale.set(1, 1.4, 1); m.castShadow = true; g.add(m) }
       });
     },
+    /* low oak slat screen: marks a zone without walling it in */
+    slat(p) { const len = p.len ?? 3, h = p.h ?? 1.15, y0 = p.y ?? .12, step = p.step ?? .085;
+      const alongX = p.alongX !== 0, n = Math.max(4, Math.round(len / step));
+      for (let i = 0; i < n; i++) { const t = (i + .5) / n - .5, sw = (len / n) * .62;
+        if (alongX) B(sw, h, .06, mat('oak'), p.x + t * len, y0 + h / 2, p.z);
+        else B(.06, h, sw, mat('oak'), p.x, y0 + h / 2, p.z + t * len) }
+      /* a rail top and bottom so it reads as one screen, not loose boards */
+      if (alongX) { B(len, .05, .1, mat('oak'), p.x, y0 + h + .02, p.z); B(len, .05, .1, mat('dark'), p.x, y0 + .02, p.z) }
+      else { B(.1, .05, len, mat('oak'), p.x, y0 + h + .02, p.z); B(.1, .05, len, mat('dark'), p.x, y0 + .02, p.z) } },
+    /* accent line on the floor at a zone edge */
+    zoneLine(p) { const dx = Math.abs(p.x2 - p.x1) || .04, dz = Math.abs(p.z2 - p.z1) || .04;
+      B(dx, .02, dz, mat('accent'), (p.x1 + p.x2) / 2, p.y ?? .034, (p.z1 + p.z2) / 2) },
+    /* floor-standing zone name plate at the zone entrance: a post and a lit plate, readable from above */
+    nameplate(p) { const w = p.w ?? 1.05, h = p.h ?? .26, y = p.y ?? .92;
+      C(.035, .035, y, mat('dark'), p.x, y / 2, p.z, group, 8);
+      RB(w + .06, h + .06, .07, .02, mat('white'), p.x, y, p.z);
+      const t = signPlate(p.text || '', w, h, p.bg || '#f4f1ea', p.fg || '#1b2430');
+      const m = new THREE.Mesh(own(new THREE.PlaneGeometry(w, h)), new THREE.MeshBasicMaterial({map: t.t, toneMapped: false, side: THREE.DoubleSide}));
+      m.position.set(p.x, y, p.z + .04); m.rotation.y = p.ry ?? 0; group.add(m) },
+    /* hanging department sign: a plate on two cords, readable from the corridor */
+    sign(p) { const sw = p.w ?? 1.5, sh = p.h ?? .3, y = p.y ?? 2.45;
+      const t = signPlate(p.text || '', sw, sh, p.bg || '#1b2430', p.fg || '#f4e3c1');
+      const m = new THREE.Mesh(own(new THREE.PlaneGeometry(sw, sh)), new THREE.MeshBasicMaterial({map: t.t, toneMapped: false, side: THREE.DoubleSide}));
+      m.position.set(p.x, y, p.z); m.rotation.y = p.ry ?? 0; group.add(m);
+      B(.02, 3.2 - y, .02, mat('dark'), p.x - sw * .4, y + (3.2 - y) / 2, p.z);
+      B(.02, 3.2 - y, .02, mat('dark'), p.x + sw * .4, y + (3.2 - y) / 2, p.z) },
     chair(p) { chairAt(p.x, p.z, p.ang ?? 0) },
     wallScreen(p) {
       B(.1, p.h + .12, p.w + .18, mat('dark'), p.x, p.y, p.z);

@@ -1,6 +1,7 @@
-/* Plan D: a company is ONE floor. The north wing is a row of department rooms, each with its own
-   glass front, door, nameplate and desks; the south strip keeps the shared spaces (reception,
-   kitchen, break area, bathroom) plus a boardroom. Adding a department is a data edit: add it to
+/* Plan D: a company is ONE open floor. Departments are zones, not rooms: each zone gets a floor
+   tone, a rug, a low slat screen at its boundary, a planter, a hanging sign and an accent line,
+   with no walls around it. Only the reception, kitchen, break area, bathroom and the boardroom
+   are enclosed, in the south strip. Adding a department is a data edit: add it to
    depts[] here and to GROUPS in office.js. Coordinates: metres, x east, z south, y up. */
 const PI = Math.PI;
 
@@ -21,7 +22,7 @@ export function planDept(o = {}) {
   const rooms = depts.map((d, i) => {
     const rx0 = xW + i * w, rx1 = rx0 + w, cx = (rx0 + rx1) / 2;
     return { dept: d.id, name: d.name, rect: [rx0, zN, rx1, zF], cx, hub: 'c' + i,
-             cam: { pos: [cx, 2.55, zF - .45], tgt: [cx, .95, zN + 2.25] } };
+             cam: { pos: [cx, 8.2, zF + 7.8], tgt: [cx, .3, zN + 3.3] } };
   });
 
   /* walls */
@@ -29,10 +30,7 @@ export function planDept(o = {}) {
     { kind: 'solid', from: [xW, -hz], to: [xW, hz], h: 3.4, t: .3, base: false },
     { kind: 'curtain', from: [-hx, zN], to: [hx, zN], h: 3.4, mull: { every: 2.93, start: -13 } },
     { kind: 'curtain', from: [xE, -hz], to: [xE, hz], h: 3.4, mull: { every: 3.06, start: -9.1 } },
-    /* department room dividers + glass fronts with a door and a nameplate per room */
-    ...rooms.map(r => ({ kind: 'solid', from: [r.rect[0], -hz], to: [r.rect[0], zF], h: 3.2 })),
-    ...rooms.map(r => ({ kind: 'glass', from: [r.rect[0], zF], to: [r.rect[2], zF], h: 3.2,
-                         doors: [{ at: r.cx, w: 1.15, h: 2.4, sign: { text: r.name, side: 1 } }] })),
+    /* departments are zones on one open floor: no dividers, no glass fronts */
     /* shared south strip: reception, kitchen, break area, bathroom (as the original floor) */
     { kind: 'solid', from: [-2.5, zS], to: [xE, zS], h: 3.2, doors: [
       { at: 0, w: 1.1, sign: { text: 'استقبال', side: -1 } },
@@ -53,6 +51,7 @@ export function planDept(o = {}) {
     { rect: [7, zS, 10.5, zB], mat: 'rug' },
     { rect: [10.5, zS, xE, zB], mat: 'tile' },
     { rect: [xW, zS, -2.5, zB], mat: 'rug' },
+    { rect: [xW, zN, xE, zF], mat: 'floor' },
     { rect: [xW, zF, xE, zC], mat: 'wood' }
   ];
   const rugs = rooms.map(r => ({ rect: [r.rect[0] + .35, zN + .45, r.rect[2] - .35, zF - 1.0] }));
@@ -69,6 +68,15 @@ export function planDept(o = {}) {
         ? undefined
         : [[r.cx, hubZ], [r.cx, zF - .15], [r.cx, zF - .9], [dx, zF - .9], [dx, cz + .85], [dx, cz]];
       desks.push({ x: dx, z: zN + 2.62, hub: r.hub, face: 'room', ...(pts ? { pts } : {}) });
+    }
+  });
+
+  /* a second desk row per zone, back to back with the first, so the band has depth */
+  rooms.forEach((r) => {
+    const k = Math.min(2, desksPer);
+    for (let j = 0; j < k; j++) {
+      const dx = k === 1 ? r.cx : r.cx + (j - (k - 1) / 2) * 2.35;
+      desks.push({ x: dx, z: zN + 3.7, hub: r.hub });
     }
   });
 
@@ -142,6 +150,19 @@ export function planDept(o = {}) {
     { t: 'basin', x: 12.1, z: 8.68, ry: PI },
     { t: 'mirror', x: 12.1, y: 1.6, z: 8.9, w: 1.0, h: .9, fz: .016 },
     { t: 'model', d: 1, m: 'metal_trash_can', x: 12.7, z: 8.45, h: .45 },
+    /* open-plan zones: a slat screen and a planter at each boundary, a hanging sign per zone,
+       and an accent line where the zone meets the corridor. No walls. */
+    ...rooms.map(r => ({ t: 'slat', x: r.cx, z: zF - .85, len: Math.min(3.2, w - 1.8), h: 1.1, alongX: 1 })),
+    ...rooms.map(r => ({ t: 'plant', d: 1, m: 'potted_plant_02', x: r.rect[0] + .75, z: zF - .55, s: .95 })),
+    ...rooms.map(r => ({ t: 'sign', x: r.cx, z: zN + .55, y: 2.4, w: Math.min(2.2, w - 1.0), h: .34, text: r.name })),
+    ...rooms.map(r => ({ t: 'nameplate', x: r.cx - Math.min(3.2, w - 1.8) / 2 - .8, z: zF + .25, w: 1.3, h: .34, y: 1.0, text: r.name })),
+    /* aisle detail between the zones: a bin and a planter box at each boundary */
+    ...rooms.slice(1).map(r => ({ t: 'model', d: 1, m: 'metal_trash_can', x: r.rect[0] + .45, z: zF - 1.5, h: .45 })),
+    ...rooms.slice(1).map(r => ({ t: 'model', m: 'planter_box_01', x: r.rect[0] - .45, z: zF - 1.5, w: .8 })),
+    { t: 'cableTray', x: 0, z: zN + 3.3, len: 24.6, y: 3.02, cables: 1 },
+    ...rooms.map(r => ({ t: 'zoneLine', x1: r.rect[0] + .3, z1: zF + .35, x2: r.rect[2] - .3, z2: zF + .35 })),
+    ...rooms.map(r => ({ t: 'credenza', x: r.rect[2] - .95, z: zN + .32, ry: 0, w: 1.5 })),
+    ...rooms.map(r => ({ t: 'bookshelf', x: r.rect[0] + .85, z: zN + .3, ry: 0, w: 1.4, h: 1.5, shelves: 3 })),
     /* one plant per department room, kept off the low preset */
     ...rooms.map(r => ({ t: 'plant', d: 1, m: 'potted_plant_02', x: r.rect[2] - .5, z: zN + .55, s: 1.05 })),
     ...[[-12.4, 8.4, 1.2], [-4.6, 8.2, 1], [12.4, -8.4, 1.3], [12.4, 8.3, 1.2],
@@ -151,7 +172,7 @@ export function planDept(o = {}) {
   ];
 
   return {
-    home: { pos: [14, 12.5, 18.5], tgt: [-2, .8, -3.5] },
+    home: { pos: [24, 24, 30], tgt: [-1.6, .2, -2.6] },
     bounds: { x0: -12.6, x1: 12.7, z0: -8.7, z1: 9 },
     meetCam: { pos: [-5.2, 3.4, 1.6], tgt: [-9.4, .8, 7.0] },
     slab: { rect: [-hx, -hz, hx, hz], mat: 'floor', plinth: 'dark' },
@@ -164,7 +185,7 @@ export function planDept(o = {}) {
     jumps: { desks: [-3, -1.6, PI, -.05], meet: [-5.2, 1.6, 1.9, -.08],
              lounge: [-6.6, 1.4, -1.5, -.1], coffee: [-6.6, 2.4, -1.9, -.08], door: [10, 1.5, PI / 2, -.05] },
     props,
-    boxes: [{ s: [.06, 3.0, 5.6], p: [xW + .12, 1.6, -4.4], m: 'accent' }],
+    boxes: [],
     walkStart: [-1, -1.4, PI]
   };
 }
