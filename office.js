@@ -365,8 +365,8 @@ function focusOn(e){if(!e||!e.root)return;saveCam();
  const p=e.root.position.clone(),a=e.root.rotation.y;
  const f=new THREE.Vector3(Math.sin(a),0,Math.cos(a)),r=new THREE.Vector3(Math.cos(a),0,-Math.sin(a));
  const tgt=p.clone().add(new THREE.Vector3(0,1.45,0));
- const pos=tgt.clone().addScaledVector(f,2.75).addScaledVector(r,.55);pos.y=1.62;
- if(matchMedia('(max-width:820px)').matches){tgt.y+=.5;pos.y+=.1}
+ const pos=tgt.clone().addScaledVector(f,2.55).addScaledVector(r,1.05);pos.y=1.6;
+ if(matchMedia('(max-width:820px)').matches){tgt.y-=.62;pos.y-=.12}
  safeCam(pos);fly(pos,tgt,1200)}
 let mode='view';const keys={};let yaw=Math.PI,pitch=0,walkTo=null;const joyV={x:0,y:0};
 function setMode(m){mode=m;['bView','bWalk','bMeet'].forEach(id=>$(id).classList.toggle('on',(m==='view'&&id==='bView')||(m==='walk'&&id==='bWalk')||(m==='meet'&&id==='bMeet')));
@@ -452,6 +452,9 @@ function setPanel(open,persist=true){appEl.classList.toggle('pc',!open);$('pTog'
 $('pTog').addEventListener('click',()=>setPanel(appEl.classList.contains('pc')));
 $('scrim').addEventListener('click',()=>setPanel(false));
 addEventListener('keydown',ev=>{if(ev.key==='Escape'&&matchMedia('(max-width:820px)').matches)setPanel(false)});
+/* phones: the two secondary controls live behind the ⋯ button so the bar fits */
+if(matchMedia('(max-width:820px)').matches){const pop=$('morePop');pop.append($('bSpeed'),$('bPause'));$('more').hidden=false}
+$('more').addEventListener('click',()=>{const p=$('morePop');p.hidden=!p.hidden});
 window.__vo={THREE,scene,camera,controls,renderer,E,fly,loadOffice,setOrg,focusRoom,focusEmp,openChat,backToPrev,get world(){return world},get quality(){return QUAL}};
 /* ───────── offices: load / unload with a short fade ───────── */
 const fadeEl=$('fade');let switching=false,pendingG=null;const deskTags=[];

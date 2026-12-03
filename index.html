@@ -171,6 +171,21 @@ form.say input{flex:1;min-height:42px;border-radius:12px;border:1px solid var(--
 @media(max-width:820px){
  #panel{top:auto;bottom:0;left:0;right:0;inset-inline:0;width:auto;height:46vh;border-radius:var(--r) var(--r) 0 0}
 }
+
+/* phone: bottom sheet for the employee panel, and a bottom bar that fits without scrolling */
+#more{display:none}
+#morePop{position:absolute;bottom:52px;right:6px;z-index:9;display:flex;gap:4px;padding:5px;border-radius:12px}
+#morePop[hidden]{display:none}
+@media(max-width:820px){
+ #panel{top:auto;bottom:0;left:0;right:0;inset-inline:0;width:auto;height:47vh;max-height:47vh;border-radius:18px 18px 0 0;box-shadow:0 -18px 40px rgba(0,0,0,.45)}
+ #panel::before{content:"";display:block;width:44px;height:4px;border-radius:4px;background:rgba(255,255,255,.35);margin:7px auto 3px}
+ #tools{left:6px;right:6px;bottom:6px;transform:none;max-width:none;overflow:visible;flex-wrap:nowrap;justify-content:space-between;gap:3px;padding:4px}
+ #tools button{flex:1 1 auto;min-width:0;min-height:32px;font-size:11.5px;padding:0 5px;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+ #bSpeed,#bPause{display:none}
+ #more{display:grid;place-items:center;flex:0 0 34px;font-size:16px}
+ .cbody{max-height:78px}
+ #rooms{bottom:50px}
+}
 </style>
 <script type="importmap">{"imports":{"three":"./vendor/three/build/three.module.js","three/addons/":"./vendor/three/addons/"}}</script>
 </head>
@@ -246,7 +261,9 @@ form.say input{flex:1;min-height:42px;border-radius:12px;border:1px solid var(--
     <button id="bSpeed">×١</button>
     <button id="bPause">إيقاف</button>
     <button id="bQ">الجودة: عالية</button>
+    <button id="more" aria-label="أدوات تانية" hidden>⋯</button>
   </nav>
+  <div id="morePop" class="glass" hidden></div>
 </div>
 <script type="module" src="office.js"></script>
 </body>
