@@ -315,12 +315,14 @@ export function buildWorld(layout, opts = {}) {
     C(.03, .03, .38, M.chrome, 0, .26, 0, g, 10); for (let i = 0; i < 5; i++) { const a = i / 5 * PI * 2; const s = B(.34, .03, .04, M.chrome, Math.sin(a) * .17, .06, Math.cos(a) * .17, g); s.rotation.y = a + PI / 2 }
   }
   function workstation(x, z, o = {}) {
+    /* face:'room' turns the desk around so the seated person faces into the room, monitors between them and the wall */
+    const sd = o.face === 'room' ? -1 : 1;
     const dm = mat(o.top || palette.deskTop || 'wood'), leg = mat(o.leg || 'white');
     RB(1.8, .06, .86, .02, dm, x, .74, z); B(.05, .72, .8, leg, x - .86, .36, z); B(.42, .6, .78, leg, x + .66, .3, z);
-    B(.45, .02, .15, M.white, x, .78, z + .18); B(.08, .02, .11, M.white, x + .38, .78, z + .2);
+    B(.45, .02, .15, M.white, x, .78, z + .18 * sd); B(.08, .02, .11, M.white, x + .38, .78, z + .2 * sd);
     const sc = tex(512, 300);
-    const mon = (mx, map) => { B(.62, .38, .03, M.dark, mx, 1.13, z - .25); B(.04, .28, .04, M.dark, mx, .9, z - .28); B(.2, .02, .14, M.dark, mx, .78, z - .28);
-      const s = new THREE.Mesh(own(new THREE.PlaneGeometry(.58, .34)), new THREE.MeshBasicMaterial({map, toneMapped: false})); s.position.set(mx, 1.13, z - .232); group.add(s) };
+    const mon = (mx, map) => { B(.62, .38, .03, M.dark, mx, .95, z + .25 * sd); B(.04, .3, .04, M.dark, mx, .78, z + .28 * sd); B(.2, .02, .14, M.dark, mx, .72, z + .28 * sd);
+      const s = new THREE.Mesh(own(new THREE.PlaneGeometry(.58, .34)), new THREE.MeshBasicMaterial({map, toneMapped: false})); s.position.set(mx, .95, z + .232 * sd); s.rotation.y = sd < 0 ? PI : 0; group.add(s) };
     const nm = o.mon ?? 2;
     if (nm === 1) mon(x, sc.t); else if (nm === 2) { mon(x - .33, sc.t); mon(x + .33, chartTex) } else { mon(x - .64, chartTex); mon(x, sc.t); mon(x + .64, chartTex) }
     C(.04, .035, .09, M.white, x - .75, .82, z + .1); return sc;
@@ -328,7 +330,8 @@ export function buildWorld(layout, opts = {}) {
 
   /* employee desks (slots; employees are assigned by office.js from layout order or desk.emp) */
   const desks = (layout.desks || []).map((d, i) => {
-    const screen = workstation(d.x, d.z, d); const c = {x: d.x, z: d.z + .72, ang: PI, top: .52}; chairAt(c.x, c.z, PI);
+    const screen = workstation(d.x, d.z, d); const fs = d.face === 'room' ? -1 : 1;
+    const c = {x: d.x, z: d.z + .72 * fs, ang: fs < 0 ? 0 : PI, top: .52}; chairAt(c.x, c.z, c.ang);
     const hub = d.hub || 'N'; const hz = layout.nav.hubs[hub][1];
     const pts = d.pts || [[c.x, hz], [c.x, c.z + .85], [c.x, c.z]];
     return {i, emp: d.emp, x: d.x, z: d.z, chair: c, hub, pts, screen};

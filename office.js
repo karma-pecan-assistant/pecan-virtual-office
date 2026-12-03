@@ -285,8 +285,25 @@ function speak(text,voice){if(!voiceOn||!tts)return Promise.resolve(false);retur
 
 let chatE=null;
 function openChat(e){if(meeting){return}if(matchMedia('(max-width:820px)').matches)setPanel(true,false);if(!vis(e))setOrg(e.g,e.d);chatE=e;e.chat=e.chat||[];showView('vChat');$('cAv').style.background=e.hex;$('cAv').textContent=e.name[0];$('cNm').textContent=e.name;$('cRl').textContent=e.role;
- renderMsgs();renderAlert();$('chips').innerHTML=['إيه آخر حاجة خلصتها؟','إيه اللي معطلك؟','خلّص المهمة دي الأول','لخّصلي يومك'].map(t=>`<button type="button">${t}</button>`).join('');
+ renderMsgs();renderCard(e);renderAlert();$('chips').innerHTML=['إيه آخر حاجة خلصتها؟','إيه اللي معطلك؟','خلّص المهمة دي الأول','لخّصلي يومك'].map(t=>`<button type="button">${t}</button>`).join('');
  focusOn(e);render();setTimeout(()=>$('cIn').focus(),300)}
+const DEMO={done:[['خلصت','١١:٤٠'],['خلصت','٠٩:١٥'],['خلصت','أمبارح']],sched:[['٠٩:٣٠','مراجعة إيميلات الصباح'],['١١:٠٠','اجتماع الفريق'],['١٤:٣٠','تقرير يومي'],['١٦:٠٠','تسليم للمدير المالي']]};
+function renderCard(e){
+ const pool=(e.pool||[]).map(p=>p[0]);
+ const now=pool.slice(0,2),done=pool.slice(2).concat(DEMO.done.map(d=>d[0]));
+ $('cCard').innerHTML=`<div><b>${esc(e.name)}</b> · ${esc(e.role)}<span class="demo">بيانات تجريبية</span></div>`+
+  `<div>مسؤول عن ${esc((e.role||'').split(':')[0])}، وشغله كله على موديل Claude Code بصلاحيات: قراءة + تنفيذ داخل أدواته.</div>`+
+  `<div style="margin-top:4px">مربوط بـ: Odoo · الإيميل · التقويم</div>`;
+ e._tab=e._tab||'done';$('cBody').dataset.e=e.id;renderTab(e)}
+function renderTab(e){
+ const t=e._tab||'done',pool=(e.pool||[]).map(p=>p[0]);
+ let rows='';
+ if(t==='done')rows=pool.slice(2).concat(DEMO.done.map(d=>d[0])).map((x,i)=>`<div class="ci"><i></i><span>${esc(x)}</span><time>${DEMO.done[i%3][1]}</time></div>`).join('');
+ else if(t==='now')rows=pool.slice(0,2).map((x,i)=>`<div class="ci w"><i></i><span>${esc(x)}</span><time>${i?'جارية':'مستنية موافقتك'}</time></div>`).join('')||'<div class="ci"><i></i><span>مفيش مهام جارية دلوقتي</span></div>';
+ else rows=DEMO.sched.map(([h,x])=>`<div class="ci"><i></i><span>${esc(x)}</span><time>${esc(h)}</time></div>`).join('');
+ $('cBody').innerHTML=rows||'<div class="ci"><i></i><span>لا شيء</span></div>'}
+$('cTabs').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b||!chatE)return;
+ [...$('cTabs').children].forEach(x=>x.classList.toggle('on',x===b));chatE._tab=b.dataset.t;renderTab(chatE)});
 function renderAlert(){const e=chatE;const a=e&&A.find(x=>x.e===e.id);$('cAlert').innerHTML=a?`<div class="alert"><p>${esc(e.name)} محتاج موافقتك على: <b>${esc(a.t)}</b></p><div class="row"><button class="pri" data-ok="${a.id}">موافقة</button><button data-no="${a.id}">رفض</button></div></div>`:''}
 function renderMsgs(){const e=chatE;$('msgs').innerHTML=(e.chat.length?'':`<div class="msg sys">إنت قاعد مع ${esc(e.name)} دلوقتي. اسأله عن شغله أو اديله مهمة.</div>`)+e.chat.map(m=>`<div class="msg ${m.role==='user'?'me':'it'}">${esc(m.content)}</div>`).join('');const s=$('msgs').parentElement;s.scrollTop=s.scrollHeight}
 $('back').addEventListener('click',()=>{chatE=null;showView('vTeam');backToPrev();render()});
@@ -347,8 +364,9 @@ function goHome(){fly(HOME.pos,HOME.tgt,1600)}
 function focusOn(e){if(!e||!e.root)return;saveCam();
  const p=e.root.position.clone(),a=e.root.rotation.y;
  const f=new THREE.Vector3(Math.sin(a),0,Math.cos(a)),r=new THREE.Vector3(Math.cos(a),0,-Math.sin(a));
- const tgt=p.clone().add(new THREE.Vector3(0,1.15,0));
- const pos=tgt.clone().addScaledVector(f,2.35).addScaledVector(r,.6);pos.y=2.5;
+ const tgt=p.clone().add(new THREE.Vector3(0,1.45,0));
+ const pos=tgt.clone().addScaledVector(f,2.75).addScaledVector(r,.55);pos.y=1.62;
+ if(matchMedia('(max-width:820px)').matches){tgt.y+=.5;pos.y+=.1}
  safeCam(pos);fly(pos,tgt,1200)}
 let mode='view';const keys={};let yaw=Math.PI,pitch=0,walkTo=null;const joyV={x:0,y:0};
 function setMode(m){mode=m;['bView','bWalk','bMeet'].forEach(id=>$(id).classList.toggle('on',(m==='view'&&id==='bView')||(m==='walk'&&id==='bWalk')||(m==='meet'&&id==='bMeet')));
@@ -446,7 +464,7 @@ function placeTeam(){
   if(d){const i=free.indexOf(d);if(i>=0)free.splice(i,1)}
   d=d||take(x=>roomDept(x)===e.d)||take(()=>true);if(!d)return;d.owner=e;if(e.tagAnchor)e.tagAnchor.position.set(d.x,1.72,d.z);e.desk=d;e.screen=d.screen;e.chair=d.chair;e.loc=deskEntry(e);
   e.path=[];e.onArrive=null;e.onDone=null;e.spot=null;e.meetBound=false;e.inMeet=false;e.talking=false;e.arrived=false;
-  const c=e.chair;e.root.visible=true;e.root.position.set(c.x,0,c.z);e.root.rotation.y=Math.PI;e.yaw=Math.PI;
+  const c=e.chair;e.root.visible=true;e.root.position.set(c.x,0,c.z);e.root.rotation.y=c.ang;e.yaw=c.ang;
   if(!e.task)nextTask(e,true);
   if(e.task&&A.some(a=>a.e===e.id)){e.st='wait';e.seated=false;e.standing=true;e.seat=null;e.root.position.set(c.x+.75,0,c.z+.55);e.yaw=0;e.root.rotation.y=0;e.cur=null;act(e,'wave')}
   else{e.st='work';e.seat=c;e.seated=true;e.standing=false;e.cur=null;act(e,'type');if(e.mixer)e.mixer.update(Math.random()*3);e.root.position.y=seatY(e)}});

@@ -64,11 +64,11 @@ export function planDept(o = {}) {
     const k = desksPer;
     for (let j = 0; j < k; j++) {
       const dx = k === 1 ? r.cx : r.cx + (j - (k - 1) / 2) * (k === 2 ? 2.35 : 2.5);
-      const cz = zN + 2.62 + .72;                       // chair z
+      const cz = zN + 2.62 - .72;                       // chair z (desk turned to face the room)
       const pts = Math.abs(dx - r.cx) < .01
         ? undefined
         : [[r.cx, hubZ], [r.cx, zF - .15], [r.cx, zF - .9], [dx, zF - .9], [dx, cz + .85], [dx, cz]];
-      desks.push({ x: dx, z: zN + 2.62, hub: r.hub, ...(pts ? { pts } : {}) });
+      desks.push({ x: dx, z: zN + 2.62, hub: r.hub, face: 'room', ...(pts ? { pts } : {}) });
     }
   });
 
